@@ -1,26 +1,198 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* โทเคนของ Linkbase — ค่าทั้งหมดมาจาก docs/design-system.md */
+
+:root,
+[data-theme="light"] {
+  --surface: #ffffff;
+  --surface-muted: #f3f3f1;
+  --surface-muted-hover: #e8e9e4;
+  --surface-canvas: #eceef1;
+  --surface-card: #ffffff;
+  --backdrop: #a5a8ac;
+  --line: #e0e2d9;
+  --line-strong: #8a8e82;
+  --ink: #1e2330;
+  --ink-muted: #676b5f;
+  --action: #000000;
+  --action-hover: #2b2f3a;
+  --on-action: #ffffff;
+  --success: #1e7a35;
+  --success-soft: #dff5e3;
+  --danger: #c4252c;
+  --danger-soft: #fde4e4;
+  --focus: #2665d6;
+
+  --shadow-xs-value: 0 1px 2px rgba(30, 35, 48, 0.08);
+  --shadow-card-value: 0 1px 2px rgba(30, 35, 48, 0.06), 0 2px 8px rgba(30, 35, 48, 0.05);
+  --shadow-raised-value: 0 2px 4px rgba(30, 35, 48, 0.06), 0 8px 20px rgba(30, 35, 48, 0.08);
+  --shadow-panel-value: 0 0 0 1px rgba(30, 35, 48, 0.04), 0 8px 32px rgba(30, 35, 48, 0.06);
+  --shadow-float-value: 0 24px 64px rgba(30, 35, 48, 0.18);
+  --shadow-focus-value: 0 0 0 2px #ffffff, 0 0 0 4px #2665d6;
+}
+
+[data-theme="dark"] {
+  --surface: #111311;
+  --surface-muted: #1c1f1b;
+  --surface-muted-hover: #272b25;
+  --surface-canvas: #17191d;
+  --surface-card: #22251f;
+  --backdrop: #08090a;
+  --line: #33372f;
+  --line-strong: #6d7267;
+  --ink: #f3f3f1;
+  --ink-muted: #a6ab9d;
+  --action: #f3f3f1;
+  --action-hover: #d9dad5;
+  --on-action: #111311;
+  --success: #43e660;
+  --success-soft: #173a20;
+  --danger: #ff6b6b;
+  --danger-soft: #3d1618;
+  --focus: #7fa8ff;
+
+  --shadow-xs-value: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-card-value: 0 1px 2px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-raised-value: 0 2px 4px rgba(0, 0, 0, 0.5), 0 8px 20px rgba(0, 0, 0, 0.4);
+  --shadow-panel-value: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 8px 32px rgba(0, 0, 0, 0.5);
+  --shadow-float-value: 0 24px 64px rgba(0, 0, 0, 0.6);
+  --shadow-focus-value: 0 0 0 2px #111311, 0 0 0 4px #7fa8ff;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* สีของแอป (เปลี่ยนตามธีม) */
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-muted-hover: var(--surface-muted-hover);
+  --color-surface-canvas: var(--surface-canvas);
+  --color-surface-card: var(--surface-card);
+  --color-backdrop: var(--backdrop);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-on-action: var(--on-action);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-focus: var(--focus);
+
+  /* สีคงที่ทุกธีม */
+  --color-chrome: #000000;
+  --color-on-chrome: #ffffff;
+  --color-paper: #ffffff;
+  --color-lime: #d2e823;
+  --color-forest: #254f1a;
+  --color-cobalt: #2665d6;
+  --color-maroon: #780016;
+  --color-maroon-deep: #5e0011;
+  --color-orchid: #e9c0e9;
+  --color-plum: #502274;
+  --color-fuchsia: #c724d4;
+  --color-mustard: #d8a530;
+  --color-olive: #6b7341;
+  --color-sage: #e8efd6;
+  --color-spark: #43e660;
+
+  /* ฟอนต์ (ตัวแปรมาจาก next/font ใน app/layout.tsx) */
+  --font-sans: var(--font-inter), var(--font-plex-thai), system-ui, sans-serif;
+  --font-display: var(--font-inter-tight), var(--font-plex-thai), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  /* มุมโค้ง — แทนที่ค่าเริ่มต้นของ Tailwind */
+  --radius-*: initial;
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+  --radius-3xl: 40px;
+
+  /* ปิดเงาเริ่มต้นของ Tailwind — ใช้ @utility shadow-* ของระบบด้านล่างแทน */
+  --shadow-*: initial;
+
+  /* สเกลตัวอักษร (ไม่ตั้งตระกูลฟอนต์ — display ต้องใส่ font-display คู่) */
+  --text-display-2xl: 88px;
+  --text-display-2xl--line-height: 84px;
+  --text-display-2xl--font-weight: 800;
+  --text-display-2xl--letter-spacing: -0.04em;
+  --text-display-xl: 64px;
+  --text-display-xl--line-height: 62px;
+  --text-display-xl--font-weight: 800;
+  --text-display-xl--letter-spacing: -0.035em;
+  --text-display-lg: 48px;
+  --text-display-lg--line-height: 50px;
+  --text-display-lg--font-weight: 800;
+  --text-display-lg--letter-spacing: -0.03em;
+  --text-display-md: 36px;
+  --text-display-md--line-height: 40px;
+  --text-display-md--font-weight: 800;
+  --text-display-md--letter-spacing: -0.02em;
+  --text-heading-lg: 32px;
+  --text-heading-lg--line-height: 40px;
+  --text-heading-lg--font-weight: 700;
+  --text-heading-lg--letter-spacing: -0.02em;
+  --text-heading-md: 24px;
+  --text-heading-md--line-height: 30px;
+  --text-heading-md--font-weight: 700;
+  --text-heading-md--letter-spacing: -0.01em;
+  --text-title: 18px;
+  --text-title--line-height: 24px;
+  --text-title--font-weight: 600;
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 28px;
+  --text-body-lg--font-weight: 400;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-body--font-weight: 400;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 20px;
+  --text-body-sm--font-weight: 400;
+  --text-label: 16px;
+  --text-label--line-height: 20px;
+  --text-label--font-weight: 600;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-caption--font-weight: 500;
+
+  /* ความกว้างคงที่ (max-w-*) */
+  --container-profile: 580px;
+  --container-form: 560px;
+  --container-panel: 640px;
+  --container-page: 1280px;
+}
+
+/* เงาเปลี่ยนตามธีม จึงอ่านตัวแปรโดยตรง */
+@utility shadow-xs {
+  box-shadow: var(--shadow-xs-value);
+}
+@utility shadow-card {
+  box-shadow: var(--shadow-card-value);
+}
+@utility shadow-raised {
+  box-shadow: var(--shadow-raised-value);
+}
+@utility shadow-panel {
+  box-shadow: var(--shadow-panel-value);
+}
+@utility shadow-float {
+  box-shadow: var(--shadow-float-value);
+}
+@utility shadow-focus {
+  box-shadow: var(--shadow-focus-value);
+}
+
+@layer base {
+  body {
+    @apply bg-surface font-sans text-ink antialiased;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  :lang(th) {
+    line-height: 1.7;
+  }
 }
