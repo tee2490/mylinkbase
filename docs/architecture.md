@@ -7,7 +7,7 @@
 
 ## Routing
 
-แอปใช้ **App Router** — route ทั้งหมดอยู่ใน `app/`
+แอปใช้ **App Router** — route ทั้งหมดอยู่ใน `app/` แผนผังเส้นทาง route groups และขอบเขตของ Route Handlers ดู [`docs/routing.md`](routing.md)
 
 ## Server Components และ Client Components
 
@@ -32,7 +32,9 @@ components/
 lib/
   db/                   # Database client
   auth/                 # ฟังก์ชันช่วยเรื่องการยืนยันตัวตน (Auth helpers)
+  data/                 # Data Access Layer: ฟังก์ชันอ่านข้อมูลและ Cache tags (ดู docs/data-fetching.md)
   types/                # Types ที่ใช้ร่วมกัน
+  validation/           # Zod schema ที่ใช้ร่วมกัน (ดู docs/errors-and-validation.md)
   cn.ts                 # helper รวมคลาส Tailwind (ดู docs/ui.md)
 ```
 
@@ -40,7 +42,7 @@ lib/
 - **`components/ui/`** — UI primitives ตามสเปกใน `docs/ui.md` ไม่ผูกกับฟีเจอร์ใด ห้าม import จาก `components/<feature>/`
 - **`components/<feature>/`** — คอมโพเนนต์ที่ใช้เฉพาะฟีเจอร์นั้น ประกอบขึ้นจาก `components/ui/`
 - ฐานข้อมูล: MongoDB + Mongoose — ดู [`docs/database.md`](database.md) (โมเดลอยู่ใน `lib/db/models/`)
-- ระบบยืนยันตัวตนที่จะใช้: **TBD**
+- ระบบยืนยันตัวตน: NextAuth — ดู [`docs/auth.md`](auth.md) (Auth helpers อยู่ใน `lib/auth/`, ป้องกันเส้นทางด้วย `proxy.ts`)
 - ตำแหน่งไฟล์ Server Actions: **TBD**
 
 ## การตั้งชื่อ

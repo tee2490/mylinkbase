@@ -78,7 +78,7 @@ export async function connectDb() {
 | ใช้ **Strict mode** | `strict: true` — ฟิลด์ที่ไม่ได้ประกาศใน Schema จะถูกทิ้ง ไม่ถูกบันทึก |
 | เปิด **Timestamps** | `timestamps: true` — Mongoose ใส่ `createdAt` และ `updatedAt` ให้เอง |
 | สร้าง **Index** บน `userId` และ `handle` | `index: true` บนฟิลด์ทั้งสองในทุก Schema ที่มีฟิลด์นั้น |
-| ตรวจสอบข้อมูลใน Schema | ใช้ validator ของ Mongoose (`required`, `minlength`, `maxlength`, `match`, `enum`, …) แทนการเขียนเช็กเองใน Server Action |
+| ตรวจสอบข้อมูลใน Schema | ใช้ validator ของ Mongoose (`required`, `minlength`, `maxlength`, `match`, `enum`, …) เป็นชั้นสุดท้ายที่รักษาความถูกต้องของข้อมูลในฐานข้อมูล — input ของผู้ใช้ตรวจด้วย Zod ที่ Server Action ก่อนถึงตรงนี้ (ดู [`docs/errors-and-validation.md`](errors-and-validation.md)) |
 
 ลงทะเบียนโมเดลด้วย `models.X ?? model(...)` เพื่อไม่ให้เกิด `OverwriteModelError` เมื่อ hot reload ในโหมด Development
 
@@ -119,7 +119,7 @@ export const LinkModel = models.Link ?? model("Link", linkSchema);
 
 import { connectDb } from "@/lib/db/connect-db";
 import { LinkModel } from "@/lib/db/models/link";
-import { requireUserId } from "@/lib/auth/require-user-id"; // TBD: ขึ้นกับระบบยืนยันตัวตนที่เลือก
+import { requireUserId } from "@/lib/auth/require-user-id"; // ดู docs/auth.md
 
 export async function deleteLink(linkId: string) {
   const userId = await requireUserId();
@@ -128,5 +128,5 @@ export async function deleteLink(linkId: string) {
 }
 ```
 
-- การอ่านข้อมูลของหน้า Public profile (`linkbase.ee/<handle>`) ซึ่งผู้เข้าชมไม่ได้เข้าสู่ระบบ: **TBD** — ต้องกำหนดข้อยกเว้นของกฎนี้และฟิลด์ที่อนุญาตให้เปิดเผยสาธารณะ
-- ระบบยืนยันตัวตนและชื่อ Auth helper: **TBD**
+- ข้อยกเว้นเดียว: หน้าโปรไฟล์สาธารณะ `/user/[handle]` ซึ่งผู้เข้าชมไม่ได้เข้าสู่ระบบ — ค้นด้วย `handle` แบบอ่านอย่างเดียว และเลือกเฉพาะฟิลด์สาธารณะ (ดู [`docs/auth.md`](auth.md#หน้าโปรไฟล์สาธารณะ-userhandle))
+- Auth helper `requireUserId()` และการยืนยันตัวตนด้วย NextAuth: ดู [`docs/auth.md`](auth.md)

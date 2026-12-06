@@ -28,6 +28,7 @@ npx tsc --noEmit   # ตรวจ type อย่างเดียว
 
 - **Next.js 16.5 / React 19.3** ใช้ App Router ใน `app/` (ไม่มี `src/`) ตาม AGENTS.md API ต่างจาก Next.js รุ่นเก่า — อ่าน `node_modules/next/dist/docs/` ก่อน
 - `next.config.ts` เปิด `cacheComponents` และ `partialPrefetching` (มีผลต่อการดึงข้อมูลและ caching) และ `experimental.agentFeedback`
+- `middleware.ts` ถูกเลิกใช้ใน Next.js 16 และเปลี่ยนชื่อเป็น `proxy.ts` — ใช้ `proxy.ts` เสมอ
 - Layout/page ใช้ route types ที่ generate เป็น global เช่น `LayoutProps<"/">` (ไม่ต้อง import)
 - **Tailwind CSS v4** ต่อผ่าน loader ของ Turbopack (`@tailwindcss/turbopack` กับ `*.css` ใน `next.config.ts`) — ไม่มี PostCSS config และไม่มี `tailwind.config.*` โทเคนธีมใส่ใน `app/globals.css` ผ่าน `@theme inline` / `@utility`
 - Path alias `@/*` → root ของ repo
@@ -54,6 +55,12 @@ npx tsc --noEmit   # ตรวจ type อย่างเดียว
 ## Project Docs
 
 - [`docs/architecture.md`](docs/architecture.md) — สถาปัตยกรรมของแอป: App Router, การแบ่ง Server/Client Components, โครงสร้างโฟลเดอร์ `lib/` และ `components/`, และการตั้งชื่อไฟล์/คอมโพเนนต์/Server Actions — อ่านก่อนสร้างไฟล์ route คอมโพเนนต์ หรือโค้ดใน `lib/` ใหม่
+- [`docs/auth.md`](docs/auth.md) — NextAuth: การเข้าสู่ระบบและเซสชัน, การป้องกันเส้นทาง 3 ชั้น (`proxy.ts` → `requireUserId()` ในทุก Server Action → ownership check ด้วย `userId`), หน้าโปรไฟล์สาธารณะ `/user/[handle]` และแนวปฏิบัติด้านความปลอดภัย — อ่านก่อนเพิ่มหน้าใน `(dashboard)`, เขียน Server Action หรือแตะเรื่องการเข้าสู่ระบบ
+- [`docs/coding-standards.md`](docs/coding-standards.md) — มาตรฐานการเขียนโค้ด: TypeScript strict (ห้าม `any`, ห้าม `@ts-ignore` ที่ไม่มีเหตุผล), Prettier + ESLint, ลำดับ import, คอมโพเนนต์แบบ function declaration, ห้าม default export (ยกเว้นไฟล์ Route), async/await, throw เฉพาะ `Error` — อ่านก่อนเขียนหรือรีวิวโค้ดทุกครั้ง
+- [`docs/data-fetching.md`](docs/data-fetching.md) — อ่านข้อมูลใน Server Components ผ่าน `lib/data/` (ห้าม fetch API ภายใน), ข้อมูลส่วนตัวไม่แคช, ข้อมูลโปรไฟล์สาธารณะแคชด้วย `"use cache"` + `cacheLife` + `cacheTag` (ตาราง tag อยู่ที่นี่), Client Components รับข้อมูลผ่าน props เท่านั้น — อ่านก่อนเขียนโค้ดที่อ่านข้อมูลหรือแคช
+- [`docs/data-mutations.md`](docs/data-mutations.md) — การเขียนข้อมูลผ่าน Server Actions เท่านั้น (ห้าม API routes), 5 ขั้นตอนของทุก action: ตรวจเซสชัน → Zod → จำกัดด้วย `userId` → เขียน → `revalidateTag` / `revalidatePath`, ส่งกลับ `ActionResult` และไม่ throw กรณีที่คาดการณ์ได้ — อ่านก่อนเขียน Server Action ทุกตัว
 - [`docs/database.md`](docs/database.md) — MongoDB + Mongoose: Connection helper แบบการเชื่อมต่อเดียวที่แคชไว้, กฎของ Schema (strict, timestamps, index), ตำแหน่งโมเดล และการจำกัด Query ด้วย `userId` ของผู้ใช้ที่เข้าสู่ระบบ — อ่านก่อนเขียนโมเดล Query หรือ Server Action ที่แตะฐานข้อมูล
 - [`docs/design-system.md`](docs/design-system.md) — design tokens ทั้งหมด (สี คู่สีและ contrast ฟอนต์และสเกลตัวอักษร ระยะห่าง มุมโค้ง เงา ขนาด เบรกพอยต์ motion) พร้อมคลาส Tailwind — อ่านเมื่อต้องตั้งค่า `globals.css`/ธีม หรือเลือกสี ฟอนต์ ระยะห่างให้ UI ใดก็ตาม
+- [`docs/errors-and-validation.md`](docs/errors-and-validation.md) — ตรวจ input ของ Server Action ด้วย Zod (schema ร่วมใน `lib/validation/`), ส่ง validation errors กลับเป็น `ActionResult` (ห้าม throw), throw unexpected errors ให้ `error.tsx` รับ, การบันทึก Log และห้ามเปิดเผย error ดิบ/stack trace ให้ client — อ่านก่อนเขียน Server Action, ฟอร์ม หรือ `error.tsx`
+- [`docs/routing.md`](docs/routing.md) — แผนผังเส้นทาง: หน้าสาธารณะ (`/`, `/user/[handle]`), route group `(dashboard)` ที่ต้องเข้าสู่ระบบ, `(auth)` สำหรับ `/sign-in`, กฎการสร้าง layout/loading/error และการสงวน `app/api` ไว้สำหรับ Webhook/Callback เท่านั้น (งานอื่นใช้ Server Actions) — อ่านก่อนเพิ่มหน้า เส้นทาง หรือ Route Handler ใหม่
 - [`docs/ui.md`](docs/ui.md) — สเปกคอมโพเนนต์ (variants, states, สูตรคลาส Tailwind) รูปแบบเลย์เอาต์ของหน้า Landing / Welcome / Dashboard / Public profile และข้อกำหนดการเข้าถึง — อ่านเมื่อสร้างหรือแก้คอมโพเนนต์ หน้าจอ หรือเลย์เอาต์
