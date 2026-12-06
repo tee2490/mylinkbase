@@ -27,6 +27,7 @@
 
 แล้วจึง `return { ok: true, data }`
 
+- Action ที่ต้องจำกัดอัตราการเรียกใช้ (เช่น สร้างลิงก์) ตรวจ rate limit หลังขั้นตอนที่ 1 และก่อนเขียนข้อมูล แล้วส่งกลับ `formError` เมื่อเกินกำหนด (ดู [`docs/security.md`](security.md#rate-limiting))
 - ขั้นตอนที่ 1 ต้องมาก่อนทุกอย่าง แม้หน้าที่เรียก action จะอยู่ใน `(dashboard)` ซึ่ง Proxy ป้องกันอยู่แล้ว
 - ห้ามใส่ `requireUserId()` ไว้ใน `try` / `catch` — `redirect()` ทำงานด้วยการ throw ภายใน ถ้า catch ไว้การ redirect จะไม่เกิด
 - `userId` มาจากขั้นตอนที่ 1 เท่านั้น ห้ามรับจาก input (ห้ามมีฟิลด์ `userId` ใน Zod schema ของ action)

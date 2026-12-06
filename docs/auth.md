@@ -161,4 +161,4 @@ export async function updateLink(linkId: string, input: LinkInput): Promise<Acti
 - CSRF: NextAuth ป้องกัน route ของตัวเอง ส่วน Server Actions ใช้ POST และ Next.js ตรวจ origin ให้ — ห้ามเปลี่ยนข้อมูลผ่าน GET
 - `callbackUrl` หลังเข้าสู่ระบบต้องเป็น path ภายในแอปเท่านั้น (NextAuth ตรวจให้ ห้าม override callback `redirect` ให้ไปโดเมนอื่น)
 - ข้อความ error ของการเข้าสู่ระบบต้องไม่บอกว่าบัญชีมีอยู่หรือไม่
-- Rate limiting ของการเข้าสู่ระบบ: **TBD**
+- Rate limiting ของการเข้าสู่ระบบ, Security headers และการจัดการข้อมูลลับ: ดู [`docs/security.md`](security.md)
