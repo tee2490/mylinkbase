@@ -1,0 +1,132 @@
+# Linkbase — ฐานข้อมูล (MongoDB + Mongoose)
+
+เอกสารนี้กำหนดวิธีเชื่อมต่อ ออกแบบ Schema และเขียน Query ของ Linkbase ส่วนที่ยังไม่ได้ตัดสินใจเขียนว่า **TBD**
+
+- โครงสร้างโฟลเดอร์และการตั้งชื่อ: [`docs/architecture.md`](architecture.md)
+
+## ภาพรวม
+
+- ฐานข้อมูลคือ **MongoDB** เข้าถึงผ่าน **Mongoose** เท่านั้น
+- Mongoose ดูแล **Schema**, **การตรวจสอบความถูกต้องของข้อมูล (Validation)** และ **Connection pooling**
+- โค้ดฐานข้อมูลทำงานบนเซิร์ฟเวอร์เท่านั้น (Server Components, Server Actions, Route Handlers) ห้าม import `lib/db` จาก Client Component
+
+## โครงสร้างไฟล์
+
+```
+lib/db/
+  connect-db.ts         # Connection helper (การเชื่อมต่อเดียวที่แคชไว้)
+  models/
+    <model-name>.ts     # หนึ่งโมเดลต่อหนึ่งไฟล์ เช่น user.ts, link.ts
+```
+
+- Connection helper อยู่ใน `lib/db/`
+- โมเดลทั้งหมดอยู่ใน `lib/db/models/`
+- ชื่อไฟล์เป็น kebab-case ชื่อโมเดลเป็น PascalCase (ตาม `docs/architecture.md`)
+
+## การเชื่อมต่อ (Single cached connection)
+
+ใช้ **การเชื่อมต่อเดียวที่แคชไว้** และนำกลับมาใช้ซ้ำในทุก Server Action ทั้งโหมด Development และ Production
+
+- แคชไว้บน `globalThis` เพื่อไม่ให้ hot reload ในโหมด Development สร้างการเชื่อมต่อใหม่ทุกครั้งที่แก้ไฟล์
+- แคช promise ด้วย เพื่อให้คำขอที่เข้ามาพร้อมกันรอการเชื่อมต่อเดียวกัน แทนที่จะเปิดหลายการเชื่อมต่อ
+- ถ้าเชื่อมต่อไม่สำเร็จ ให้ล้าง promise ที่แคชไว้ เพื่อให้คำขอถัดไปลองเชื่อมต่อใหม่ได้
+- ปิด `bufferCommands` เพื่อให้ Query ล้มเหลวทันทีเมื่อยังไม่ได้เชื่อมต่อ แทนที่จะค้างรอ
+- Connection string อ่านจาก environment variable `MONGODB_URI` (ห้าม hard-code และห้าม commit)
+
+```ts
+// lib/db/connect-db.ts
+import mongoose from "mongoose";
+
+type MongooseCache = {
+  conn: typeof mongoose | null;
+  promise: Promise<typeof mongoose> | null;
+};
+
+const globalForMongoose = globalThis as typeof globalThis & {
+  mongooseCache?: MongooseCache;
+};
+
+const cache = (globalForMongoose.mongooseCache ??= { conn: null, promise: null });
+
+export async function connectDb() {
+  if (cache.conn) return cache.conn;
+
+  const uri = process.env.MONGODB_URI;
+  if (!uri) throw new Error("MONGODB_URI is not set");
+
+  cache.promise ??= mongoose.connect(uri, { bufferCommands: false });
+
+  try {
+    cache.conn = await cache.promise;
+  } catch (error) {
+    cache.promise = null;
+    throw error;
+  }
+
+  return cache.conn;
+}
+```
+
+เรียก `await connectDb()` ก่อน Query ทุกครั้ง — ถ้าเชื่อมต่ออยู่แล้วจะคืนการเชื่อมต่อเดิมทันที
+
+## Schema
+
+ทุก Schema ต้อง:
+
+| กฎ | วิธีทำ |
+|---|---|
+| ใช้ **Strict mode** | `strict: true` — ฟิลด์ที่ไม่ได้ประกาศใน Schema จะถูกทิ้ง ไม่ถูกบันทึก |
+| เปิด **Timestamps** | `timestamps: true` — Mongoose ใส่ `createdAt` และ `updatedAt` ให้เอง |
+| สร้าง **Index** บน `userId` และ `handle` | `index: true` บนฟิลด์ทั้งสองในทุก Schema ที่มีฟิลด์นั้น |
+| ตรวจสอบข้อมูลใน Schema | ใช้ validator ของ Mongoose (`required`, `minlength`, `maxlength`, `match`, `enum`, …) เป็นชั้นสุดท้ายที่รักษาความถูกต้องของข้อมูลในฐานข้อมูล — input ของผู้ใช้ตรวจด้วย Zod ที่ Server Action ก่อนถึงตรงนี้ (ดู [`docs/errors-and-validation.md`](errors-and-validation.md)) |
+
+ลงทะเบียนโมเดลด้วย `models.X ?? model(...)` เพื่อไม่ให้เกิด `OverwriteModelError` เมื่อ hot reload ในโหมด Development
+
+```ts
+// lib/db/models/link.ts (ตัวอย่าง — ฟิลด์จริงยังเป็น TBD)
+import { Schema, model, models, type InferSchemaType } from "mongoose";
+
+const linkSchema = new Schema(
+  {
+    userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
+    title: { type: String, required: true, trim: true, maxlength: 100 },
+    url: { type: String, required: true, trim: true },
+    enabled: { type: Boolean, default: true },
+  },
+  { strict: true, timestamps: true },
+);
+
+export type Link = InferSchemaType<typeof linkSchema>;
+export const LinkModel = models.Link ?? model("Link", linkSchema);
+```
+
+- `handle` (ชื่อผู้ใช้ใน `linkbase.ee/<handle>`) ต้องไม่ซ้ำกัน — ใช้ `unique: true` ซึ่งสร้าง unique index ให้ด้วย
+- กฎชื่อผู้ใช้ใน mockup: 3–30 ตัว `a–z 0–9 . _` ห้ามขึ้นต้น/ลงท้ายด้วย `.` หรือ `_` (ดู `docs/ui.md`) — กฎจริงฝั่งเซิร์ฟเวอร์: **TBD**
+- รายการโมเดลและฟิลด์ทั้งหมด: **TBD**
+
+## การจำกัดขอบเขตข้อมูลตามผู้ใช้ (Query scoping)
+
+**ทุกคำสั่ง Query ต้องจำกัดขอบเขตด้วย id ของผู้ใช้ที่เข้าสู่ระบบอยู่** เพื่อให้ผู้ใช้เข้าถึงได้เฉพาะข้อมูลของตัวเอง
+
+- อ่าน `userId` จาก session บนเซิร์ฟเวอร์ผ่าน Auth helper ใน `lib/auth/` เท่านั้น — **ห้าม**รับ `userId` จาก argument ของ Server Action, form data, URL หรือ cookie ที่ client แก้ได้
+- ใส่ `userId` ในเงื่อนไขของทุก Query ทั้งอ่าน แก้ไข และลบ — รวมถึง Query ที่ระบุ `_id` อยู่แล้ว
+- ห้ามใช้ `findById`, `findByIdAndUpdate`, `findByIdAndDelete` กับข้อมูลของผู้ใช้ เพราะค้นด้วย `_id` อย่างเดียว ให้ใช้ `findOne` / `updateOne` / `deleteOne` พร้อม `{ _id, userId }` แทน
+- เวลาสร้างเอกสารใหม่ ให้กำหนด `userId` จาก session เอง ไม่ใช้ค่าจาก input
+
+```ts
+// ตัวอย่าง Server Action
+"use server";
+
+import { connectDb } from "@/lib/db/connect-db";
+import { LinkModel } from "@/lib/db/models/link";
+import { requireUserId } from "@/lib/auth/require-user-id"; // ดู docs/auth.md
+
+export async function deleteLink(linkId: string) {
+  const userId = await requireUserId();
+  await connectDb();
+  await LinkModel.deleteOne({ _id: linkId, userId });
+}
+```
+
+- ข้อยกเว้นเดียว: หน้าโปรไฟล์สาธารณะ `/user/[handle]` ซึ่งผู้เข้าชมไม่ได้เข้าสู่ระบบ — ค้นด้วย `handle` แบบอ่านอย่างเดียว และเลือกเฉพาะฟิลด์สาธารณะ (ดู [`docs/auth.md`](auth.md#หน้าโปรไฟล์สาธารณะ-userhandle))
+- Auth helper `requireUserId()` และการยืนยันตัวตนด้วย NextAuth: ดู [`docs/auth.md`](auth.md)
