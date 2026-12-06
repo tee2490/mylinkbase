@@ -42,7 +42,7 @@ npx tsc --noEmit   # ตรวจ type อย่างเดียว
 
 ## Design system (`docs/design-system.md`, `docs/ui.md`)
 
-เอกสารสองไฟล์นี้คือแหล่งอ้างอิงหลักของ UI ค่าที่เขียนว่า **TBD** คือยังไม่กำหนดโดยตั้งใจ — ห้ามคิดโทเคนขึ้นเอง ไฟล์ที่เอกสารอ้างถึง (`components/bundle.css`, `components/index.d.ts`, `tokens.json`, `nextjs-tailwind.md`) **ไม่มีใน repo นี้** และ `globals.css` / `layout.tsx` ปัจจุบันยังเป็นค่าเริ่มต้นของ scaffold (ฟอนต์ Geist, `prefers-color-scheme`) ยังไม่ได้ทำตามสเปก
+เอกสารสองไฟล์นี้คือแหล่งอ้างอิงหลักของ UI ค่าที่เขียนว่า **TBD** คือยังไม่กำหนดโดยตั้งใจ — ห้ามคิดโทเคนขึ้นเอง ไฟล์ที่เอกสารอ้างถึง (`components/bundle.css`, `components/index.d.ts`, `tokens.json`, `nextjs-tailwind.md`) **ไม่มีใน repo นี้** โทเคนทั้งหมด (สีทั้งสองธีม ฟอนต์ มุมโค้ง สเกลตัวอักษร ความกว้าง เงา) อยู่ใน `app/globals.css` แล้ว และ `app/layout.tsx` โหลดฟอนต์ผ่าน `next/font/google` พร้อม `<html lang="th" data-theme="light">` (ยังไม่มีตัวสลับธีม) คอมโพเนนต์ที่สร้างแล้วอยู่ใน `components/ui/`
 
 กฎสำคัญที่ใช้ข้ามหลายไฟล์:
 - **ธีม**: สลับด้วย `data-theme="light" | "dark"` บน `<html>` โทเคนสีเชิงความหมาย (`surface`, `ink`, `action`, …) เปลี่ยนค่าเองตามธีม จึงไม่ต้องเขียน `dark:` สีแบรนด์ (`lime`, `forest`, `cobalt`, `maroon`, `orchid`, `plum`, …) คงที่ทุกธีม
@@ -51,7 +51,7 @@ npx tsc --noEmit   # ตรวจ type อย่างเดียว
 - **ระยะห่าง**: ใช้เฉพาะขั้น 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24, 32 ของ Tailwind
 - **มุมโค้ง**: ค่าของระบบ**แทนที่**ค่าเริ่มต้นของ Tailwind (`rounded-md` = 12px) องค์ประกอบยิ่งใหญ่ยิ่งโค้ง ปุ่ม/Badge/Avatar/Toggle ใช้ `rounded-full` เสมอ
 - เงาเป็น `@utility` ที่เปลี่ยนตามธีม (`shadow-card`, `shadow-raised`, `shadow-panel`, `shadow-float`, `shadow-focus`)
-- **คอมโพเนนต์**: สร้างคอมโพเนนต์ต้นแบบใหม่ด้วย Tailwind โดยคง props ชุดเดิม รวมคลาสด้วย helper `cn()` (`lib/cn.ts`, `clsx` + `tailwind-merge` — ยังไม่ได้ติดตั้ง) ปุ่ม `primary` ใช้ได้ครั้งเดียวต่อมุมมอง
+- **คอมโพเนนต์**: สร้างคอมโพเนนต์ต้นแบบใหม่ด้วย Tailwind โดยคง props ชุดเดิม รวมคลาสด้วย helper `cn()` (`lib/cn.ts`, `clsx` + `tailwind-merge` — ถ้าเพิ่มโทเคน `text-*` หรือ `shadow-*` ใหม่ ต้องลงทะเบียนใน `extendTailwindMerge` ด้วย) ปุ่ม `primary` ใช้ได้ครั้งเดียวต่อมุมมอง
 - **การเข้าถึง (WCAG 2.2 AA)**: `<html lang="th">`; โฟกัสใช้ `focus-visible:outline-none focus-visible:shadow-focus`; disabled ใช้ `disabled:opacity-45 disabled:cursor-not-allowed`; พื้นที่กด ≥ 44px; คอนโทรลที่มีแต่ไอคอนต้องมี `label`; ใช้ `<button>` / `<a href>` / `<input>` + `<label>` จริง (ห้าม `onClick` บน div); ห้ามซ้อน interactive; ข้อความสถานะใช้ `role="status"`; error ของฟอร์มใช้ `aria-invalid` + `aria-describedby`; checkbox ยินยอมห้ามติ๊กไว้ก่อน; ใส่ `min-w-0` บน flex child เพื่อไม่ให้เกิดแถบเลื่อนแนวนอนที่ 320px
 - เลย์เอาต์ของแต่ละหน้า (Landing, Welcome, Dashboard, Public profile) และเบรกพอยต์ใน mockup อยู่ใน `docs/ui.md` → "รูปแบบเลย์เอาต์ (Layout patterns)"
 
