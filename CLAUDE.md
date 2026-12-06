@@ -33,6 +33,13 @@ npx tsc --noEmit   # ตรวจ type อย่างเดียว
 - **Tailwind CSS v4** ต่อผ่าน loader ของ Turbopack (`@tailwindcss/turbopack` กับ `*.css` ใน `next.config.ts`) — ไม่มี PostCSS config และไม่มี `tailwind.config.*` โทเคนธีมใส่ใน `app/globals.css` ผ่าน `@theme inline` / `@utility`
 - Path alias `@/*` → root ของ repo
 
+## Live Docs (Context7)
+
+- ก่อนเขียนโค้ดที่ใช้ Next.js, Mongoose, NextAuth, Zod หรือไลบรารีอื่น ๆ ต้องดึงเอกสารฉบับปัจจุบันผ่าน Context7 ก่อน**ทุกครั้ง** (`resolve-library-id` → `query-docs`) โดยส่ง `version` ตามที่ติดตั้งใน `package.json` / `package-lock.json`
+- **ห้ามอาศัยข้อมูลจากการฝึก (training data)** สำหรับรูปแบบการเรียกใช้ API (API signatures), การตั้งค่า (config) หรือพฤติกรรมที่ขึ้นกับเวอร์ชัน
+- ถ้า Context7 ไม่มีข้อมูลของไลบรารีใด (ไม่พบ, error หรือไม่มีเวอร์ชันที่ตรง) ให้**แจ้งผู้ใช้ก่อนดำเนินการต่อ**
+- Next.js: อ่านเอกสารใน `node_modules/next/dist/docs/` ตาม AGENTS.md ด้วย — เอกสารชุดนี้ตรงกับเวอร์ชันที่ติดตั้งพอดี ถ้าขัดกับ Context7 ให้ยึดเอกสารใน `node_modules`
+
 ## Design system (`docs/design-system.md`, `docs/ui.md`)
 
 เอกสารสองไฟล์นี้คือแหล่งอ้างอิงหลักของ UI ค่าที่เขียนว่า **TBD** คือยังไม่กำหนดโดยตั้งใจ — ห้ามคิดโทเคนขึ้นเอง ไฟล์ที่เอกสารอ้างถึง (`components/bundle.css`, `components/index.d.ts`, `tokens.json`, `nextjs-tailwind.md`) **ไม่มีใน repo นี้** และ `globals.css` / `layout.tsx` ปัจจุบันยังเป็นค่าเริ่มต้นของ scaffold (ฟอนต์ Geist, `prefers-color-scheme`) ยังไม่ได้ทำตามสเปก
