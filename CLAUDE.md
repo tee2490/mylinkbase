@@ -53,5 +53,7 @@ npx tsc --noEmit   # ตรวจ type อย่างเดียว
 
 ## Project Docs
 
+- [`docs/architecture.md`](docs/architecture.md) — สถาปัตยกรรมของแอป: App Router, การแบ่ง Server/Client Components, โครงสร้างโฟลเดอร์ `lib/` และ `components/`, และการตั้งชื่อไฟล์/คอมโพเนนต์/Server Actions — อ่านก่อนสร้างไฟล์ route คอมโพเนนต์ หรือโค้ดใน `lib/` ใหม่
+- [`docs/database.md`](docs/database.md) — MongoDB + Mongoose: Connection helper แบบการเชื่อมต่อเดียวที่แคชไว้, กฎของ Schema (strict, timestamps, index), ตำแหน่งโมเดล และการจำกัด Query ด้วย `userId` ของผู้ใช้ที่เข้าสู่ระบบ — อ่านก่อนเขียนโมเดล Query หรือ Server Action ที่แตะฐานข้อมูล
 - [`docs/design-system.md`](docs/design-system.md) — design tokens ทั้งหมด (สี คู่สีและ contrast ฟอนต์และสเกลตัวอักษร ระยะห่าง มุมโค้ง เงา ขนาด เบรกพอยต์ motion) พร้อมคลาส Tailwind — อ่านเมื่อต้องตั้งค่า `globals.css`/ธีม หรือเลือกสี ฟอนต์ ระยะห่างให้ UI ใดก็ตาม
 - [`docs/ui.md`](docs/ui.md) — สเปกคอมโพเนนต์ (variants, states, สูตรคลาส Tailwind) รูปแบบเลย์เอาต์ของหน้า Landing / Welcome / Dashboard / Public profile และข้อกำหนดการเข้าถึง — อ่านเมื่อสร้างหรือแก้คอมโพเนนต์ หน้าจอ หรือเลย์เอาต์
