@@ -23,6 +23,7 @@ app/
   layout.tsx                    # root layout (<html lang="th">)
   page.tsx                      # /
   user/[handle]/page.tsx        # /user/[handle]
+  user/[handle]/not-found.tsx   # UI เมื่อไม่พบ handle
   (dashboard)/
     layout.tsx                  # เลย์เอาต์ร่วมของ Dashboard (NavRail, แถบบน)
     dashboard/page.tsx          # /dashboard
@@ -42,6 +43,7 @@ app/
 ## เส้นทางสาธารณะ (Public routes)
 
 - `/` (Landing) และ `/user/[handle]` (โปรไฟล์สาธารณะ) เข้าได้โดยไม่ต้องเข้าสู่ระบบ
+- `/user/[handle]` ที่ไม่มีอยู่ (หรือรูปแบบ handle ผิด) เรียก `notFound()` → แสดง `app/user/[handle]/not-found.tsx` — เพราะเปิด Cache Components หน้าที่ส่ง shell ไปแล้วจะได้ **HTTP 200 + `<meta name="robots" content="noindex">`** (soft 404) ไม่ใช่ 404 จริง (ดู `node_modules/next/dist/docs/app/api-reference/file-conventions/loading.md` → Status codes) — ตัดสินใจไม่เช็ก handle ใน `proxy.ts` เพราะ proxy ไม่แตะฐานข้อมูล (`docs/auth.md`)
 - อยู่ในรายการเส้นทางสาธารณะ (allowlist) ของ `proxy.ts` — การเพิ่มหน้าสาธารณะใหม่ต้องเพิ่มลงในรายการนั้นด้วย มิฉะนั้น Proxy จะบังคับให้เข้าสู่ระบบ
 - ข้อมูลที่หน้าโปรไฟล์สาธารณะแสดงได้: ดู `docs/auth.md` → "หน้าโปรไฟล์สาธารณะ"
 

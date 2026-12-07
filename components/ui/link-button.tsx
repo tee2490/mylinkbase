@@ -8,10 +8,12 @@ type LinkButtonProps = {
   href?: string;
   // false = ซ่อนปุ่ม ⋮
   onMore?: false | (() => void);
+  // ป้ายของปุ่ม ⋮ — ระบุการกระทำจริงเมื่อมี (เช่น "คัดลอกลิงก์ …")
+  moreLabel?: string;
   className?: string;
 };
 
-export function LinkButton({ title, href, onMore, className }: LinkButtonProps) {
+export function LinkButton({ title, href, onMore, moreLabel = "ตัวเลือกเพิ่มเติม", className }: LinkButtonProps) {
   return (
     <div
       className={cn(
@@ -34,7 +36,7 @@ export function LinkButton({ title, href, onMore, className }: LinkButtonProps) 
       {onMore !== false ? (
         <IconButton
           icon="more"
-          label="ตัวเลือกเพิ่มเติม"
+          label={moreLabel}
           variant="plain"
           size="sm"
           onClick={onMore}

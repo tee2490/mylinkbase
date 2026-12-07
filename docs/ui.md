@@ -589,6 +589,14 @@ Hover: `scale(1.06)` 150ms · Focus: `shadow-focus`
 
 Toast "คัดลอกแล้ว": `fixed bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-ink px-5 py-3 text-sm text-surface max-w-[calc(100vw-48px)] text-center` + `role="status"`, หายไปใน 2.2 วินาที (ค่าใน mockup — โทเคน: **TBD**)
 
+**สิ่งที่สร้างแล้ว** (`app/user/[handle]/`, `components/profile/`):
+- **โครง:** `ProfileCard` — ลอยเมื่อจอ ≥ 640px และสูง > 500px หรือกว้าง ≥ 1024px (นอกนั้นเต็มจอ) · ชิปโลโก้ 44px `bg-surface-card shadow-card` → `/` · ปุ่มแชร์ IconButton `share` `raised` 44px
+- **เนื้อหา:** ProfileHeader `@handle` avatar `lg` · `<nav aria-label="ลิงก์ของ @handle">` LinkButton เฉพาะลิงก์ที่เปิดอยู่ (ใหม่สุดก่อน, href ผ่าน `toSafeHref`, เปิดแท็บใหม่)
+- **คัดลอก:** ปุ่ม ⋮ ของลิงก์ (`moreLabel` = "คัดลอกลิงก์ …") และปุ่มแชร์ คัดลอก URL แล้วแสดง Toast ข้างบน · ล้มเหลว → "คัดลอกไม่สำเร็จ"
+- **ท้ายหน้า:** `JoinCta` ปุ่ม `bg-action text-on-action` "สร้าง Linkbase ของคุณเอง" → `/sign-up` · แถว "การตั้งค่าคุกกี้ · รายงาน · ความเป็นส่วนตัว" เป็น**ข้อความธรรมดา**จนกว่าจะมีหน้าปลายทาง
+- **404:** `not-found.tsx` ใช้กล่องเดียวกัน — H1 "ไม่พบหน้านี้" + "ยังไม่มีใครใช้ชื่อผู้ใช้นี้ — จองชื่อนี้ได้เลย" + JoinCta
+- **ยังไม่ทำ:** bio · ไอคอนโซเชียล (ยังไม่มีข้อมูลในระบบ)
+
 ## สิ่งที่ยังไม่มีรูปแบบ (TBD)
 
 Toast เป็นคอมโพเนนต์ · Empty state เป็นคอมโพเนนต์ (Dashboard แท็บร้านค้าใช้ markup เอง) · Skeleton / Loading · Pagination · Table · Drag-and-drop เรียงลิงก์ · ธีมที่ผู้ใช้เลือกสำหรับโปรไฟล์
