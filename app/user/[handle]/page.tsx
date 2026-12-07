@@ -1,9 +1,11 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 
+import { LinkButton } from "@/components/ui/link-button";
 import { ProfileHeader } from "@/components/ui/profile-header";
 import { getPublicProfile } from "@/lib/data/public-profile";
 import { getHandleFormatError } from "@/lib/validation/handle-rules";
+import { toSafeHref } from "@/lib/validation/link-url";
 
 type ProfileProps = {
   params: PageProps<"/user/[handle]">["params"];
@@ -18,7 +20,28 @@ async function Profile({ params }: ProfileProps) {
   const profile = await getPublicProfile(handle);
   if (!profile) notFound();
 
-  return <ProfileHeader name={`@${profile.handle}`} />;
+  // ตรวจ protocol ซ้ำก่อน render href — ลิงก์ที่ไม่ผ่านไม่แสดงเลย (docs/security.md)
+  const links = profile.links.flatMap((link) => {
+    const href = toSafeHref(link.url);
+    return href ? [{ ...link, href }] : [];
+  });
+
+  return (
+    <div className="flex flex-col gap-8">
+      <ProfileHeader name={`@${profile.handle}`} />
+      {links.length > 0 ? (
+        <nav aria-label="ลิงก์">
+          <ul className="flex flex-col gap-3">
+            {links.map((link) => (
+              <li key={link.id}>
+                <LinkButton title={link.title} href={link.href} onMore={false} />
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
+    </div>
+  );
 }
 
 export default function PublicProfilePage({ params }: PageProps<"/user/[handle]">) {

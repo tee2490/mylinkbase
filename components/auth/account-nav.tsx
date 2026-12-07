@@ -22,7 +22,7 @@ export async function AccountNav({ tone = "ink" }: AccountNavProps) {
   return (
     <nav aria-label="บัญชี" className="flex items-center gap-2">
       {email ? (
-        <UserMenu email={email} />
+        <UserMenu email={email} name={session.user.handle ?? undefined} />
       ) : (
         <>
           <Link

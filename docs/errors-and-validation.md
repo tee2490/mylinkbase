@@ -37,12 +37,18 @@ lib/validation/
 - กฎชื่อผู้ใช้ใน mockup (3–30 ตัว `a–z 0–9 . _` ห้ามขึ้นต้น/ลงท้ายด้วย `.` หรือ `_`) ใส่ไว้ใน `lib/validation/profile.ts` — กฎจริง: **TBD**
 
 ```ts
-// lib/validation/link.ts
+// lib/validation/link.ts (ย่อ — ดูไฟล์จริงสำหรับ linkIdSchema, updateLinkSchema, toggleLinkSchema)
 import { z } from "zod";
 
 export const linkInputSchema = z.object({
   title: z.string().trim().min(1, "กรุณากรอกชื่อลิงก์").max(100, "ชื่อลิงก์ยาวเกิน 100 ตัวอักษร"),
-  url: z.url({ protocol: /^https?$/, error: "URL ไม่ถูกต้อง" }),
+  url: z
+    .string()
+    .trim()
+    .min(1, "กรุณากรอก URL")
+    .max(2048, "URL ยาวเกิน 2048 ตัวอักษร")
+    // z.httpUrl() = http/https + hostname ที่เป็นโดเมน (ไม่รับ javascript:, ftp:, "youtube")
+    .pipe(z.httpUrl({ error: INVALID_URL_MESSAGE })),
 });
 
 export type LinkInput = z.infer<typeof linkInputSchema>;

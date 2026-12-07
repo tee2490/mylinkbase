@@ -87,21 +87,25 @@ export async function connectDb() {
 ลงทะเบียนโมเดลด้วย `models.X ?? model(...)` เพื่อไม่ให้เกิด `OverwriteModelError` เมื่อ hot reload ในโหมด Development
 
 ```ts
-// lib/db/models/link.ts (ตัวอย่าง — ฟิลด์จริงยังเป็น TBD)
-import { Schema, model, models, type InferSchemaType } from "mongoose";
+// lib/db/models/link.ts
+import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
+
+import { LINK_TITLE_MAX_LENGTH, LINK_URL_MAX_LENGTH, LINK_URL_PATTERN } from "@/lib/validation/link-url";
 
 const linkSchema = new Schema(
   {
-    userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
-    title: { type: String, required: true, trim: true, maxlength: 100 },
-    url: { type: String, required: true, trim: true },
+    userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    title: { type: String, required: true, trim: true, maxlength: LINK_TITLE_MAX_LENGTH },
+    url: { type: String, required: true, trim: true, maxlength: LINK_URL_MAX_LENGTH, match: LINK_URL_PATTERN },
     enabled: { type: Boolean, default: true },
   },
   { strict: true, timestamps: true },
 );
 
+linkSchema.index({ userId: 1, createdAt: -1 });
+
 export type Link = InferSchemaType<typeof linkSchema>;
-export const LinkModel = models.Link ?? model("Link", linkSchema);
+export const LinkModel: Model<Link> = (models.Link as Model<Link> | undefined) ?? model<Link>("Link", linkSchema);
 ```
 
 - `handle` (ชื่อผู้ใช้ใน `linkbase.ee/<handle>`) ต้องไม่ซ้ำกัน — ใช้ `unique: true` ซึ่งสร้าง unique index ให้ด้วย
@@ -111,7 +115,8 @@ export const LinkModel = models.Link ?? model("Link", linkSchema);
 - โมเดลที่มีแล้ว:
   - `UserModel` (`lib/db/models/user.ts`) — `email` (unique, lowercase), `passwordHash` (`select: false`), `handle` (ไม่บังคับจนกว่าผู้ใช้จะตั้งที่ `/welcome`; unique แบบ partial index เฉพาะเอกสารที่มีค่า), `marketingOptIn` (boolean ค่าเริ่มต้น `false`) และ `marketingOptInAt` (เวลาที่ยินยอม)
   - `RateLimitModel` (`lib/db/models/rate-limit.ts`) — ตัวนับ rate limit พร้อม TTL index (ดู `docs/security.md`)
-- โมเดลอื่น (Link ฯลฯ): **TBD**
+  - `LinkModel` (`lib/db/models/link.ts`) — `userId`, `title` (≤ 100), `url` (http/https, ≤ 2048), `enabled` (ค่าเริ่มต้น `true`) — Index แบบ compound `{ userId: 1, createdAt: -1 }` รองรับทั้งรายการใน Dashboard และหน้าโปรไฟล์ (เรียงใหม่สุดก่อน) prefix `userId` ใช้แทน index เดี่ยวบน `userId` ได้ จึง**ไม่ใส่** `index: true` ซ้ำ
+- โมเดลอื่น: **TBD**
 
 ## การจำกัดขอบเขตข้อมูลตามผู้ใช้ (Query scoping)
 

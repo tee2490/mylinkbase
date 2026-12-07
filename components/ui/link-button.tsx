@@ -23,6 +23,9 @@ export function LinkButton({ title, href, onMore, className }: LinkButtonProps) 
       {href ? (
         <a
           href={href}
+          // ลิงก์ของผู้ใช้ชี้ออกนอกแอปเสมอ (docs/security.md)
+          target="_blank"
+          rel="noopener noreferrer"
           aria-label={title}
           className="absolute inset-0 z-[1] rounded-[inherit] focus-visible:outline-none focus-visible:shadow-focus"
         />

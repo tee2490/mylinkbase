@@ -8,13 +8,15 @@ import { signOutAction } from "@/lib/actions/auth";
 
 type UserMenuProps = {
   email: string;
+  // ชื่อที่ใช้สร้างอักษรย่อของ Avatar (handle ถ้ามี)
+  name?: string;
 };
 
 const itemClassName =
   "flex min-h-11 w-full items-center rounded-md px-3 text-left text-body text-ink hover:bg-surface-muted focus-visible:shadow-focus focus-visible:outline-none";
 
 // เมนูบัญชีแบบ disclosure (ปุ่ม + แผง) — Dropdown ยังไม่มีสเปกใน docs/ui.md จึงใช้โทเคนที่มีอยู่
-export function UserMenu({ email }: UserMenuProps) {
+export function UserMenu({ email, name }: UserMenuProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -52,7 +54,7 @@ export function UserMenu({ email }: UserMenuProps) {
         onClick={() => setOpen((value) => !value)}
         className="inline-grid size-11 place-items-center rounded-full focus-visible:shadow-focus focus-visible:outline-none"
       >
-        <Avatar size="xs" name={email} />
+        <Avatar size="xs" name={name ?? email} />
       </button>
 
       <div

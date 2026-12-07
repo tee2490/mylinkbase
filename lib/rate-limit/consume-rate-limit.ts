@@ -14,6 +14,8 @@ export const SIGN_IN_LIMIT: RateLimitRule = { name: "sign-in", limit: 5, windowM
 export const SIGN_UP_LIMIT: RateLimitRule = { name: "sign-up", limit: 5, windowMs: 60 * 60 * 1000 };
 // ตรวจชื่อผู้ใช้ว่าง/ตั้งชื่อ ต่อ userId — กันการไล่เช็กว่ามีชื่อผู้ใช้ใดอยู่บ้าง
 export const HANDLE_LIMIT: RateLimitRule = { name: "handle", limit: 60, windowMs: 60 * 1000 };
+// การสร้างลิงก์ ต่อ userId (docs/security.md)
+export const LINK_CREATE_LIMIT: RateLimitRule = { name: "link-create", limit: 30, windowMs: 10 * 60 * 1000 };
 
 type RateLimitResult = { allowed: boolean; retryAfterSeconds: number };
 

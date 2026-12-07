@@ -77,10 +77,10 @@ const nextConfig: NextConfig = {
 | **การพยายามเข้าสู่ระบบ** | IP + อีเมล — **5 ครั้ง / 15 นาที** (เข้าสู่ระบบสำเร็จแล้วล้างตัวนับ จึงนับเฉพาะครั้งที่ผิดติดกัน) | ใน flow ของ NextAuth (เช่น `authorize` ของ Credentials provider หรือ wrapper ของ Route Handler `/api/auth`) — Proxy ไม่ได้ครอบ `/api/auth` | ปฏิเสธการเข้าสู่ระบบด้วยข้อความทั่วไป ไม่บอกว่าบัญชีมีอยู่หรือไม่ |
 | **การสมัครสมาชิก** | IP — **5 ครั้ง / ชั่วโมง** | ใน Server Action `signUp` หลังตรวจ Zod และก่อนสร้างผู้ใช้ | ส่งกลับ `formError` "ลองหลายครั้งเกินไป…" |
 | **ตรวจชื่อผู้ใช้ว่าง / ตั้งชื่อผู้ใช้** | `userId` — **60 ครั้ง / นาที** (`HANDLE_LIMIT` ใช้ตัวนับร่วมกัน) | ใน Server Action `checkHandleAvailability` และ `setHandle` หลัง `requireUserId()` และ Zod | ส่งกลับ `formError` "ทำรายการบ่อยเกินไป…" — กันการไล่เช็กว่ามีชื่อผู้ใช้ใดอยู่บ้าง |
-| **การสร้างลิงก์** | `userId` | ใน Server Action หลัง `requireUserId()` และก่อนเขียนข้อมูล | ส่งกลับ `{ ok: false, formError: "ทำรายการบ่อยเกินไป กรุณาลองใหม่ภายหลัง" }` — เป็นกรณีคาดการณ์ได้ ไม่ throw |
+| **การสร้างลิงก์** | `userId` — **30 ครั้ง / 10 นาที** (`LINK_CREATE_LIMIT`) | ใน Server Action หลัง `requireUserId()` และก่อนเขียนข้อมูล | ส่งกลับ `{ ok: false, formError: "ทำรายการบ่อยเกินไป กรุณาลองใหม่ภายหลัง" }` — เป็นกรณีคาดการณ์ได้ ไม่ throw |
 
 - ตัวนับต้องเก็บในที่ที่ใช้ร่วมกันได้ทุก instance — **ห้ามเก็บในหน่วยความจำของ process** เพราะบน serverless แต่ละ request อาจเป็นคนละ instance
-- ที่เก็บตัวนับ: collection `ratelimits` ใน MongoDB (`RateLimitModel`) ที่มี TTL index บน `expiresAt` — ใช้ `consumeRateLimit(rule, identifier)` ใน `lib/rate-limit/consume-rate-limit.ts` (อัปเดตแบบ atomic; ค่า `SIGN_IN_LIMIT`, `SIGN_UP_LIMIT`, `HANDLE_LIMIT` อยู่ในไฟล์เดียวกัน)
+- ที่เก็บตัวนับ: collection `ratelimits` ใน MongoDB (`RateLimitModel`) ที่มี TTL index บน `expiresAt` — ใช้ `consumeRateLimit(rule, identifier)` ใน `lib/rate-limit/consume-rate-limit.ts` (อัปเดตแบบ atomic; ค่า `SIGN_IN_LIMIT`, `SIGN_UP_LIMIT`, `HANDLE_LIMIT`, `LINK_CREATE_LIMIT` อยู่ในไฟล์เดียวกัน)
 - การเข้าสู่ระบบจำกัดใน `authorize` ไม่ใช่ใน Server Action เพราะใครก็ POST ไปที่ `/api/auth/callback/credentials` ตรงได้
 - IP อ่านด้วย `getClientIp()` (`lib/auth/client-ip.ts`) จาก `x-forwarded-for` (ค่าแรก) แล้ว `x-real-ip` — **เชื่อถือได้เฉพาะเมื่อแอปอยู่หลัง reverse proxy/แพลตฟอร์มที่เขียนทับ header นี้เอง** ถ้าเปิดแอปตรงสู่อินเทอร์เน็ต ผู้โจมตีปลอม header เพื่อหลบ limit ได้ — header ที่เชื่อถือได้ของแพลตฟอร์มที่ deploy: **TBD**
 - ขอบเขตอื่นที่ควรพิจารณา: การแก้ไขโปรไฟล์ — **TBD**
