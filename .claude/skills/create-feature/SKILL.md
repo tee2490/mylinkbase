@@ -37,6 +37,7 @@ description: ลงมือเขียนโค้ดฟีเจอร์ข�
 
 ### 4. เขียนโค้ด
 
+- ถ้างานแตะโค้ด React/Next.js (คอมโพเนนต์ หน้า การดึงข้อมูล Server Action) ให้โหลด skill `vercel-react-best-practices` ก่อนเขียน แล้วเปิดเฉพาะไฟล์ใน `rules/` ที่ตรงกับงาน — ถ้าขัดกับ `docs/` ให้ยึด `docs/` และข้ามกฎที่ `CLAUDE.md` (ส่วน "Skills") ระบุว่าไม่ใช้
 - ทำตามรายการไฟล์ในแผน ตามลำดับที่ทำให้โค้ด build ได้ (validation/model → data → action → UI)
 - ทำตามข้อตกลงใน `docs/` ทุกข้อ เช่น `requireUserId()` → Zod → scope ด้วย `userId` → เขียน → `revalidateTag`/`revalidatePath` ใน Server Action, ส่งกลับ `ActionResult`, ห้าม `any`, ห้าม default export นอกไฟล์ route
 - **ถ้าต้องแตะไฟล์นอกแผน หรือต้องเปลี่ยนแนวทางสำคัญ ให้หยุดถามผู้ใช้ก่อน** อย่าขยายขอบเขตเอง

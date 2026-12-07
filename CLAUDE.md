@@ -40,6 +40,21 @@ npx tsc --noEmit   # ตรวจ type อย่างเดียว
 - ถ้า Context7 ไม่มีข้อมูลของไลบรารีใด (ไม่พบ, error หรือไม่มีเวอร์ชันที่ตรง) ให้**แจ้งผู้ใช้ก่อนดำเนินการต่อ**
 - Next.js: อ่านเอกสารใน `node_modules/next/dist/docs/` ตาม AGENTS.md ด้วย — เอกสารชุดนี้ตรงกับเวอร์ชันที่ติดตั้งพอดี ถ้าขัดกับ Context7 ให้ยึดเอกสารใน `node_modules`
 
+## Skills (`.claude/skills/`)
+
+| Skill | ใช้เมื่อ |
+|---|---|
+| `plan-feature` | เริ่มฟีเจอร์ใหม่ — วางแผนใน Plan Mode รออนุมัติ แล้วบันทึกที่ `plans/<branch>.md` ก่อนเขียนโค้ด |
+| `create-feature` | ลงมือเขียนโค้ดตามแผนที่อนุมัติแล้ว (ไม่เขียนเทสต์ ไม่รัน QA ไม่ commit) |
+| `vercel-react-best-practices` | **ทุกครั้งที่เขียน รีวิว หรือ refactor** โค้ด React/Next.js: คอมโพเนนต์, หน้า/layout, การดึงข้อมูล, Server Actions, ขนาด bundle, ปัญหา re-render/ประสิทธิภาพ — ระหว่าง `create-feature` และตอนรีวิวโค้ด ให้เปิดเฉพาะไฟล์กฎใน `rules/` ที่ตรงกับงาน (ไม่ต้องอ่าน `AGENTS.md` ทั้งไฟล์) |
+
+**ลำดับความสำคัญเมื่อขัดกัน:** `docs/` ของโปรเจกต์ → เอกสาร Next.js ใน `node_modules/next/dist/docs/` → `vercel-react-best-practices` (เป็นแนวทางทั่วไป ไม่ได้เขียนสำหรับ Next.js 16 + Cache Components) กฎของ skill นี้ที่**ไม่ใช้**ในโปรเจกต์:
+- `server-cache-lru` (LRU cache ในหน่วยความจำข้าม request) — แคชข้าม request ใช้ `"use cache"` + `cacheTag` ตาม `docs/data-fetching.md` และห้ามเก็บ state ในหน่วยความจำของ process (`docs/security.md`)
+- `client-swr-dedup` (SWR) — Client Components ไม่ดึงข้อมูลเอง รับผ่าน props จาก Server Components (`docs/data-fetching.md`)
+- `async-dependencies` (`better-all`) — ห้ามเพิ่ม dependency ใหม่โดยไม่ถามผู้ใช้ ใช้ `Promise.all` ตาม `docs/coding-standards.md`
+- `async-api-routes` — งานเขียนข้อมูลใช้ Server Actions ไม่ใช่ API routes (`docs/routing.md`) และ `requireUserId()` ต้องมาก่อนงานอื่นเสมอ (`docs/data-mutations.md`)
+- `rendering-hydration-no-flicker` (inline `<script>`) — ต้องผ่าน CSP ใน `docs/security.md` ก่อน ถ้าจำเป็นให้ถามผู้ใช้
+
 ## Design system (`docs/design-system.md`, `docs/ui.md`)
 
 เอกสารสองไฟล์นี้คือแหล่งอ้างอิงหลักของ UI ค่าที่เขียนว่า **TBD** คือยังไม่กำหนดโดยตั้งใจ — ห้ามคิดโทเคนขึ้นเอง ไฟล์ที่เอกสารอ้างถึง (`components/bundle.css`, `components/index.d.ts`, `tokens.json`, `nextjs-tailwind.md`) **ไม่มีใน repo นี้** โทเคนทั้งหมด (สีทั้งสองธีม ฟอนต์ มุมโค้ง สเกลตัวอักษร ความกว้าง เงา) อยู่ใน `app/globals.css` แล้ว และ `app/layout.tsx` โหลดฟอนต์ผ่าน `next/font/google` พร้อม `<html lang="th" data-theme="light">` (ยังไม่มีตัวสลับธีม) คอมโพเนนต์ที่สร้างแล้วอยู่ใน `components/ui/`
