@@ -1,10 +1,13 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 
 import { auth } from "@/lib/auth/auth";
 import { requireUserId } from "@/lib/auth/require-user-id";
 
 // หน้าชั่วคราว — เนื้อหาจริงของ Dashboard เป็นฟีเจอร์ภายหลัง
 async function Welcome() {
+  // auth() เรียก crypto ก่อนอ่านคุกกี้ — รอ request จริงก่อน (ดู components/auth/account-nav.tsx)
+  await connection();
   await requireUserId();
   const session = await auth();
 

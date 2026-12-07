@@ -65,3 +65,9 @@ export async function consumeRateLimit(rule: RateLimitRule, identifier: string):
   const retryAfterSeconds = Math.max(0, Math.ceil((doc.expiresAt.getTime() - Date.now()) / 1000));
   return { allowed: doc.count <= rule.limit, retryAfterSeconds };
 }
+
+// ล้างตัวนับ เช่น หลังเข้าสู่ระบบสำเร็จ — ลิมิตจึงนับเฉพาะความพยายามที่ผิดติดกัน
+export async function resetRateLimit(rule: RateLimitRule, identifier: string) {
+  await connectDb();
+  await RateLimitModel.deleteOne({ key: `${rule.name}:${identifier}` });
+}

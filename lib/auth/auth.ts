@@ -5,7 +5,7 @@ import Credentials from "next-auth/providers/credentials";
 
 import { connectDb } from "@/lib/db/connect-db";
 import { UserModel } from "@/lib/db/models/user";
-import { consumeRateLimit, SIGN_IN_LIMIT } from "@/lib/rate-limit/consume-rate-limit";
+import { consumeRateLimit, resetRateLimit, SIGN_IN_LIMIT } from "@/lib/rate-limit/consume-rate-limit";
 import { signInSchema } from "@/lib/validation/auth";
 
 import { authConfig } from "./auth.config";
@@ -30,8 +30,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!parsed.success) return null;
         const { email, password } = parsed.data;
 
-        const ip = getClientIp(request.headers);
-        const { allowed } = await consumeRateLimit(SIGN_IN_LIMIT, `${ip}:${email}`);
+        const rateLimitId = `${getClientIp(request.headers)}:${email}`;
+        const { allowed } = await consumeRateLimit(SIGN_IN_LIMIT, rateLimitId);
         if (!allowed) throw new RateLimitedError();
 
         await connectDb();
@@ -43,6 +43,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         const valid = await verifyPassword(user.passwordHash, password);
         if (!valid) return null;
+
+        await resetRateLimit(SIGN_IN_LIMIT, rateLimitId);
 
         // ใส่ในโทเคนเฉพาะที่จำเป็น (docs/auth.md)
         return { id: user._id.toString(), email: user.email };

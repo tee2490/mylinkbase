@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 
 import { Button } from "@/components/ui/button";
 import { auth } from "@/lib/auth/auth";
@@ -13,6 +14,8 @@ type AccountNavProps = {
 
 // อ่านเซสชันตอน request — ต้องอยู่หลัง <Suspense> เพราะเปิด Cache Components (docs/auth.md)
 export async function AccountNav({ tone = "ink" }: AccountNavProps) {
+  // auth() เรียก crypto.getRandomValues() ก่อนอ่านคุกกี้ — บอก Next.js ให้รอ request จริงก่อน ไม่งั้น prerender จะ error
+  await connection();
   const session = await auth();
   const email = session?.user?.email;
 
