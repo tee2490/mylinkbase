@@ -1,30 +1,37 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { connection } from "next/server";
 
-import { auth } from "@/lib/auth/auth";
+import { DashboardEditor } from "@/components/dashboard/dashboard-editor";
 import { requireOnboardedUser } from "@/lib/auth/require-user-id";
+import { getMyLinks } from "@/lib/data/links";
 
-// หน้าชั่วคราว — เนื้อหาจริงของ Dashboard เป็นฟีเจอร์ภายหลัง
-async function Welcome() {
+export const metadata: Metadata = {
+  title: "แดชบอร์ด — Linkbase",
+};
+
+// อ่านเซสชันและข้อมูลส่วนตัวตอน request — ต้องอยู่หลัง <Suspense> (Cache Components)
+async function DashboardContent() {
   // auth() เรียก crypto ก่อนอ่านคุกกี้ — รอ request จริงก่อน (ดู components/auth/account-nav.tsx)
   await connection();
-  await requireOnboardedUser();
-  const session = await auth();
+  const [{ handle }, links] = await Promise.all([requireOnboardedUser(), getMyLinks()]);
+  return <DashboardEditor handle={handle} links={links} />;
+}
 
+function DashboardFallback() {
   return (
-    <p className="text-body-lg text-ink-muted">
-      ยินดีต้อนรับ <span className="font-semibold text-ink">{session?.user?.email}</span>
-    </p>
+    <div className="mx-auto w-full max-w-[1400px] p-[clamp(16px,3vw,32px)]">
+      <div className="max-w-[720px] rounded-[32px] bg-surface p-[clamp(20px,3vw,40px)] shadow-panel">
+        <p className="text-body-lg text-ink-muted">กำลังโหลด…</p>
+      </div>
+    </div>
   );
 }
 
 export default function DashboardPage() {
   return (
-    <div className="mx-auto flex max-w-panel flex-col gap-3 rounded-2xl bg-surface p-[clamp(20px,3vw,40px)] shadow-panel">
-      <h1 className="font-display text-display-md text-ink">แดชบอร์ด</h1>
-      <Suspense fallback={<p className="text-body-lg text-ink-muted">กำลังโหลด…</p>}>
-        <Welcome />
-      </Suspense>
-    </div>
+    <Suspense fallback={<DashboardFallback />}>
+      <DashboardContent />
+    </Suspense>
   );
 }

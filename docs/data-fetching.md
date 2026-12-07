@@ -27,7 +27,7 @@
 lib/data/
   cache-tags.ts      # ฟังก์ชันสร้างชื่อ Cache tag (ที่เดียวในโปรเจกต์)
   account.ts         # ข้อมูลส่วนตัว: handle ของผู้ใช้ที่เข้าสู่ระบบ (getUserHandle)
-  links.ts           # ข้อมูลส่วนตัว: ลิงก์ของผู้ใช้ที่เข้าสู่ระบบ (TBD)
+  links.ts           # ข้อมูลส่วนตัว: ลิงก์ของผู้ใช้ที่เข้าสู่ระบบ (getMyLinks)
   public-profile.ts  # ข้อมูลสาธารณะ: โปรไฟล์ตาม handle
 ```
 
@@ -50,14 +50,21 @@ import { cache } from "react";
 import { requireUserId } from "@/lib/auth/require-user-id";
 import { connectDb } from "@/lib/db/connect-db";
 import { LinkModel } from "@/lib/db/models/link";
+import { getLinkDomain } from "@/lib/validation/link-url";
 
-export type LinkItem = { id: string; title: string; url: string; enabled: boolean };
+export type LinkItem = { id: string; title: string; url: string; enabled: boolean; domain: string };
 
 export const getMyLinks = cache(async (): Promise<LinkItem[]> => {
   const userId = await requireUserId();
   await connectDb();
-  const links = await LinkModel.find({ userId }).select("title url enabled").lean();
-  return links.map((link) => ({ id: link._id.toString(), title: link.title, url: link.url, enabled: link.enabled }));
+  const links = await LinkModel.find({ userId }).sort({ createdAt: -1 }).select("title url enabled").lean();
+  return links.map((link) => ({
+    id: link._id.toString(),
+    title: link.title,
+    url: link.url,
+    enabled: link.enabled,
+    domain: getLinkDomain(link.url),
+  }));
 });
 ```
 
@@ -132,7 +139,10 @@ export async function getPublicProfile(handle: string): Promise<PublicProfile | 
   if (!user) return null;
 
   cacheTag(publicProfileTag(user._id.toString()));
-  const links = await LinkModel.find({ userId: user._id, enabled: true }).select("title url").lean();
+  const links = await LinkModel.find({ userId: user._id, enabled: true })
+    .sort({ createdAt: -1 })
+    .select("title url")
+    .lean();
 
   return {
     handle: user.handle,

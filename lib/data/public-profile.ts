@@ -4,11 +4,13 @@ import { cacheLife, cacheTag } from "next/cache";
 
 import { publicProfileHandleTag, publicProfileTag } from "@/lib/data/cache-tags";
 import { connectDb } from "@/lib/db/connect-db";
+import { LinkModel } from "@/lib/db/models/link";
 import { UserModel } from "@/lib/db/models/user";
 
 // ฟิลด์สาธารณะเท่านั้น — ห้ามมี userId หรืออีเมล (docs/auth.md)
 export type PublicProfile = {
   handle: string;
+  links: { id: string; title: string; url: string }[];
 };
 
 export async function getPublicProfile(handle: string): Promise<PublicProfile | null> {
@@ -24,5 +26,14 @@ export async function getPublicProfile(handle: string): Promise<PublicProfile | 
   if (!user?.handle) return null;
 
   cacheTag(publicProfileTag(user._id.toString()));
-  return { handle: user.handle };
+  // เฉพาะลิงก์ที่เปิดแสดง — ทุก action ของลิงก์ล้าง tag ตาม userId ข้างบน
+  const links = await LinkModel.find({ userId: user._id, enabled: true })
+    .sort({ createdAt: -1 })
+    .select("title url")
+    .lean();
+
+  return {
+    handle: user.handle,
+    links: links.map((link) => ({ id: link._id.toString(), title: link.title, url: link.url })),
+  };
 }

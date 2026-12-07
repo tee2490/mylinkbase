@@ -24,6 +24,7 @@ export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 | Links | [LinkButton](#linkbutton) · [LinkCard](#linkcard) |
 | Marketing | [StatTile](#stattile) · [Accordion](#accordion) |
 | Layout | [PhoneFrame](#phoneframe) |
+| Overlays | [Dialog](#dialog) · [เมนู ⋮ (disclosure)](#เมนู--disclosure) |
 | Primitives | [Icon](#icon) |
 
 ## สถานะที่ใช้ร่วมกันทุกคอมโพเนนต์
@@ -203,6 +204,8 @@ export function Button({ variant = "primary", size = "md", shape = "pill", block
 
 **การเข้าถึง:** `label` จำเป็น · สถานะเปิด/ปิดสื่อด้วยตำแหน่ง thumb ด้วย ไม่ใช่สีอย่างเดียว
 
+**โค้ด:** `components/ui/toggle.tsx` — props `checked`, `onCheckedChange(checked)`, `label` (บังคับ) และ props อื่นของ `<button>` (เช่น `disabled`)
+
 ---
 
 ## Tabs
@@ -372,6 +375,8 @@ Hover: `scale(1.06)` 150ms · Focus: `shadow-focus`
 
 **การเข้าถึง:** ห้ามซ้อนปุ่มใน `<a>` — ใช้ `<a>` แบบ overlay + ปุ่ม ⋮ ที่ `z-index` สูงกว่า (ตามตัวอย่าง) · ชื่อลิงก์ห้ามตัด ให้ขึ้นบรรทัดใหม่ · เรียงใน `<ul>` / `<li>` ภายใน `<nav>`
 
+**ความปลอดภัย:** เมื่อมี `href` คอมโพเนนต์ใส่ `target="_blank" rel="noopener noreferrer"` ให้เสมอ และหน้าที่ render ต้องตรวจ URL ด้วย `toSafeHref()` (`lib/validation/link-url.ts`) ก่อนส่ง `href` (ดู `docs/security.md`) · ในตัวอย่างสดของ Dashboard ใช้แบบไม่มี `href` และ `onMore={false}`
+
 ---
 
 ## LinkCard
@@ -383,15 +388,18 @@ Hover: `scale(1.06)` 150ms · Focus: `shadow-focus`
 | การ์ด | `flex items-center gap-4 rounded-xl border border-line bg-surface-card py-4 pl-5 pr-4` |
 | Thumbnail / ไอคอน | 48px `rounded-md bg-surface-muted shadow-xs` |
 | ชื่อ | 17px / 24px / 600 `truncate` (จอ < 1024px ใน mockup: ขึ้นได้ 2 บรรทัดด้วย `line-clamp-2`) |
-| เมตา | 14px `ink-muted` รูปแบบ `N clicks · domain` |
+| เมตา | 14px `ink-muted` รูปแบบ `N clicks · domain` — ตอนนี้ยังไม่มีระบบนับคลิก จึงแสดงเฉพาะ `domain` |
 | ท้ายแถว | Toggle (ถ้า `showToggle`) + IconButton `more` `plain` |
+| จอ < 700px (ไม่มีใน mockup) | `gap-3 py-3 pl-3 pr-2` และไอคอน 40px — เพื่อให้ชื่อมีที่พอที่จอ 320px |
 
 | สถานะ | การแสดงผล |
 |---|---|
 | เปิด | ตามตาราง |
 | ปิด (`enabled=false`) | ชื่อ `text-ink-muted`, thumbnail `opacity-50` |
 | Hover / Dragging / Selected | **TBD** |
-| เนื้อหาเมนู ⋮ (แก้ไข / ลบ / ย้าย) | **TBD** |
+| เนื้อหาเมนู ⋮ | "แก้ไข" (สลับแถวเป็นฟอร์มแก้ไขในที่ — TextField ชื่อ + URL, ปุ่ม ยกเลิก / บันทึก, Esc ยกเลิก) · "ลบ" (เปิด Dialog ยืนยัน) · "ย้าย": **TBD** |
+
+**โค้ด:** `components/ui/link-card.tsx` — props `title`, `meta`, `icon`, `enabled`, `toggle` และ `actions` (ReactNode — ฟีเจอร์ส่ง Toggle และเมนู ⋮ เข้ามาเอง เพราะ `components/ui/` ห้าม import จากโฟลเดอร์ฟีเจอร์) · แถวในแดชบอร์ดอยู่ที่ `components/dashboard/link-row.tsx`
 
 ---
 
@@ -448,6 +456,28 @@ Hover: `scale(1.06)` 150ms · Focus: `shadow-focus`
 | `width` | ค่าเริ่มต้น 320px · ใน Dashboard ใช้ `100%` ในกล่อง `max-w-80` |
 
 **การเข้าถึง:** เป็นภาพตัวอย่าง — ห่อด้วย `<aside aria-label="ตัวอย่างหน้าโปรไฟล์">` · ลิงก์ภายในไม่ควรนำทางจริง (ปุ่ม ⋮ ซ่อนด้วย `onMore={false}`)
+
+---
+
+## Dialog
+
+กล่องโต้ตอบแบบ modal — ยังไม่มีใน mockup จึงประกอบจากโทเคนที่มีอยู่ (ใช้ครั้งแรกใน Dashboard: เพิ่มลิงก์ / ยืนยันลบ)
+
+| ส่วน | ค่า |
+|---|---|
+| Element | `<dialog>` + `showModal()` — เบราว์เซอร์กักโฟกัสไว้ในกล่อง ทำให้ส่วนอื่น inert และคืนโฟกัสเมื่อปิด |
+| กล่อง | `w-[min(480px,calc(100vw-32px))] rounded-3xl bg-surface p-6 shadow-float` เนื้อหา `flex flex-col gap-5` |
+| ฉากหลัง | `backdrop:bg-backdrop/70` |
+| หัวเรื่อง | `<h2>` `text-heading-md` ผูกด้วย `aria-labelledby` · คำอธิบาย (ถ้ามี) `text-body text-ink-muted` ผูกด้วย `aria-describedby` |
+| ปุ่ม | ชิดขวา `flex flex-wrap justify-end gap-2` — ยกเลิก `ghost` + ปุ่มหลัก `primary` (Dialog นับเป็นมุมมองของตัวเอง) |
+| ปิด | Esc (event `cancel`) · คลิกฉากหลัง · ปุ่มยกเลิก — ทุกทางเรียก `onClose` ให้ state ของ React เป็นตัวควบคุม |
+| การกระทำอันตราย (ลบ) | ใช้ `primary` ไปก่อน — variant danger: **TBD** |
+
+**โค้ด:** `components/ui/dialog.tsx` — props `open`, `onClose`, `title`, `description?`, `children`
+
+## เมนู ⋮ (disclosure)
+
+ปุ่ม ⋮ (`aria-expanded` + `aria-controls`) เปิดแผง `absolute top-full right-0 mt-2 rounded-lg bg-surface-card p-2 shadow-float` รายการเป็น `<button>` สูง ≥ 44px `rounded-md px-3 hover:bg-surface-muted` · ปิดเมื่อกด Esc (คืนโฟกัสให้ปุ่ม ⋮) คลิกนอกแผง หรือเลือกรายการ — รูปแบบเดียวกับเมนูบัญชี (`components/auth/user-menu.tsx`) ไม่ใช้ `role="menu"` จึงไม่ต้องรองรับปุ่มลูกศร · ตัวอย่าง: `components/dashboard/link-row-menu.tsx`
 
 ---
 
@@ -529,6 +559,13 @@ Hover: `scale(1.06)` 150ms · Focus: `shadow-focus`
 
 พื้นหลังแอป `bg-surface-muted` · แผง `bg-surface rounded-[32px] p-[clamp(20px,3vw,40px)] shadow-panel` · เบรกพอยต์อย่างเป็นทางการ: **TBD** (ดู design-system.md)
 
+**สิ่งที่สร้างแล้ว** (`app/(dashboard)/`, `components/dashboard/`):
+- **แถบบน:** Logo (markOnly) · UrlPill `linkbase.ee/<handle>` · เมนูบัญชี
+- **แผงแก้ไข:** H1 "เนื้อหา" · Avatar `lg` + handle · ปุ่ม `primary lg block` "เพิ่มลิงก์" (เปิด Dialog แทนฟอร์ม inline ใน mockup) · LinkCard × n (ใหม่สุดก่อน) หรือข้อความว่าง
+- **ตัวอย่างสด:** `aside#preview` จุด `bg-success` + "ตัวอย่างสด · อัปเดตทันทีที่คุณแก้ไข" · PhoneFrame (`footer={false}`) แสดงเฉพาะลิงก์ที่เปิดอยู่ · ปุ่ม `secondary` "เปิดหน้าจริง"
+- **< 700px:** ปุ่มลอย "ดูตัวอย่าง" ใช้ `bottom-6` (ยังไม่มี NavRail แถบล่าง จึงไม่ต้องเว้น `bottom-24`)
+- **ยังไม่ทำ:** PromoBanner · NavRail · Tabs (ลิงก์/ร้านค้า) · คอลเลกชันใหม่ · เลือกหลายรายการ · ลิงก์ที่เก็บไว้ · ไอคอนโซเชียล · สวิตช์ส่วนท้าย Pro · จำนวนคลิก
+
 ## 4. หน้า Public profile
 
 ```
@@ -554,7 +591,7 @@ Toast "คัดลอกแล้ว": `fixed bottom-6 left-1/2 -translate-x-1/
 
 ## สิ่งที่ยังไม่มีรูปแบบ (TBD)
 
-Modal / Dialog · Dropdown menu (เมนู ⋮) · Toast เป็นคอมโพเนนต์ · Empty state เป็นคอมโพเนนต์ (Dashboard แท็บร้านค้าใช้ markup เอง) · Skeleton / Loading · Pagination · Table · Drag-and-drop เรียงลิงก์ · ธีมที่ผู้ใช้เลือกสำหรับโปรไฟล์
+Toast เป็นคอมโพเนนต์ · Empty state เป็นคอมโพเนนต์ (Dashboard แท็บร้านค้าใช้ markup เอง) · Skeleton / Loading · Pagination · Table · Drag-and-drop เรียงลิงก์ · ธีมที่ผู้ใช้เลือกสำหรับโปรไฟล์
 
 ---
 
