@@ -14,6 +14,7 @@
 | `/dashboard` | `app/(dashboard)/dashboard/page.tsx` | ต้องยืนยันตัวตน — หน้า Dashboard |
 | `/add-links` | `app/(dashboard)/add-links/page.tsx` | ต้องยืนยันตัวตน — หน้าเพิ่มลิงก์ |
 | `/sign-in` | `app/(auth)/sign-in/page.tsx` | เส้นทางการยืนยันตัวตน — หน้าเข้าสู่ระบบ |
+| `/sign-up` | `app/(auth)/sign-up/page.tsx` | เส้นทางการยืนยันตัวตน — หน้าสมัครสมาชิก |
 | `/api/auth/[...nextauth]` | `app/api/auth/[...nextauth]/route.ts` | Route Handler — callback ของ NextAuth / OAuth |
 
 ```
@@ -28,6 +29,7 @@ app/
   (auth)/
     layout.tsx                  # เลย์เอาต์ของหน้าเข้าสู่ระบบ
     sign-in/page.tsx            # /sign-in
+    sign-up/page.tsx            # /sign-up
   api/
     auth/[...nextauth]/route.ts # NextAuth
 ```
@@ -49,9 +51,10 @@ app/
 
 ## เส้นทางการยืนยันตัวตน — `(auth)`
 
-- หน้าเข้าสู่ระบบอยู่ที่ `/sign-in` หน้าอื่นที่เกี่ยวกับการยืนยันตัวตน (เช่น ออกจากระบบ, error ของการเข้าสู่ระบบ) ใส่ในกลุ่มนี้: **TBD**
+- หน้าเข้าสู่ระบบอยู่ที่ `/sign-in` และหน้าสมัครสมาชิกอยู่ที่ `/sign-up` หน้าอื่นที่เกี่ยวกับการยืนยันตัวตน (เช่น ออกจากระบบ, error ของการเข้าสู่ระบบ) ใส่ในกลุ่มนี้: **TBD**
 - เป็นเส้นทางสาธารณะ (ต้องเข้าได้ก่อนล็อกอิน)
-- ผู้ใช้ที่เข้าสู่ระบบอยู่แล้วและเปิด `/sign-in` ให้ redirect ไป `/dashboard`
+- ผู้ใช้ที่เข้าสู่ระบบอยู่แล้วและเปิด `/sign-in` หรือ `/sign-up` ให้ redirect ไป `/dashboard`
+- ออกจากระบบด้วย Server Action `signOutAction` (เมนูบัญชีที่ Header) ไม่มีหน้าแยก
 
 ## ไฟล์ layout / loading / error
 

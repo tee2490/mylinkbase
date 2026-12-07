@@ -6,11 +6,11 @@ type HandleSignupFormProps = {
   buttonVariant: ButtonVariant;
 };
 
-// ฟอร์ม HTML ธรรมดา: ส่ง handle ไปหน้า /sign-in ด้วย GET — หน้าปลายทางต้องตรวจค่าด้วย Zod อีกครั้ง
+// ฟอร์ม HTML ธรรมดา: ส่ง handle ไปหน้า /sign-up ด้วย GET — หน้าปลายทางต้องตรวจค่าด้วย Zod อีกครั้ง
 export function HandleSignupForm({ buttonLabel, buttonVariant }: HandleSignupFormProps) {
   return (
     <form
-      action="/sign-in"
+      action="/sign-up"
       method="get"
       aria-label="สมัครสมาชิก"
       className="mt-2 flex w-full max-w-[560px] flex-wrap gap-3 text-left"

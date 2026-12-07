@@ -1,6 +1,7 @@
+import { Suspense } from "react";
 import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
+import { AccountNav, AccountNavFallback } from "@/components/auth/account-nav";
 import { LinkButton } from "@/components/ui/link-button";
 import { Logo } from "@/components/ui/logo";
 import { PhoneFrame } from "@/components/ui/phone-frame";
@@ -22,17 +23,9 @@ export function HeroSection() {
           >
             <Logo size={32} />
           </Link>
-          <nav aria-label="บัญชี" className="flex items-center gap-2">
-            <Link
-              href="/sign-in"
-              className="inline-flex min-h-11 items-center rounded-full px-4 text-[15px] font-semibold text-forest focus-visible:shadow-focus focus-visible:outline-none"
-            >
-              เข้าสู่ระบบ
-            </Link>
-            <Button href="/sign-in" variant="brand" size="md">
-              สมัครฟรี
-            </Button>
-          </nav>
+          <Suspense fallback={<AccountNavFallback />}>
+            <AccountNav tone="forest" />
+          </Suspense>
         </header>
 
         <div className="flex flex-wrap items-center justify-between gap-[clamp(40px,6vw,80px)]">

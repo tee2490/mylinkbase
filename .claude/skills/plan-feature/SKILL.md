@@ -34,6 +34,8 @@ description: วางแผนทางเทคนิคก่อนเริ�
 | env, headers, rate limit, แสดงเนื้อหาของผู้ใช้, ลิงก์ภายนอก | `docs/security.md` |
 | UI, คอมโพเนนต์, เลย์เอาต์ | `docs/ui.md`, `docs/design-system.md` |
 
+ถ้าฟีเจอร์มีคอมโพเนนต์ หน้า หรือการดึงข้อมูล ให้ดูกฎหมวด `async-`, `bundle-`, `server-` ของ skill `vercel-react-best-practices` ประกอบการตัดสินใจ (เช่น Suspense boundary, ดึงข้อมูลแบบขนาน, ขอบเขตของ Client Component) — ยึด `docs/` เมื่อขัดกัน
+
 ดูรายการเต็มได้ในส่วน "Project Docs" ของ `CLAUDE.md` แล้วสำรวจโค้ดที่มีอยู่ที่เกี่ยวข้อง และดึงเอกสารไลบรารีผ่าน Context7 ตามส่วน "Live Docs (Context7)" ใน `CLAUDE.md` ถ้าแผนขึ้นกับ API ของไลบรารี
 
 ### 3. เขียนแผน (สั้น ภาษาไทย)

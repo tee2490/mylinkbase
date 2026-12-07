@@ -35,6 +35,8 @@ lib/db/
 
 ```ts
 // lib/db/connect-db.ts
+import "server-only";
+
 import mongoose from "mongoose";
 
 type MongooseCache = {
@@ -69,6 +71,8 @@ export async function connectDb() {
 
 เรียก `await connectDb()` ก่อน Query ทุกครั้ง — ถ้าเชื่อมต่ออยู่แล้วจะคืนการเชื่อมต่อเดิมทันที
 
+ตรวจว่า `MONGODB_URI` ใน `.env.local` เชื่อมต่อได้ด้วย `npm run db:check` (`scripts/check-db.ts` — ping แล้วพิมพ์ชื่อฐานข้อมูล ไม่พิมพ์ URI)
+
 ## Schema
 
 ทุก Schema ต้อง:
@@ -102,7 +106,10 @@ export const LinkModel = models.Link ?? model("Link", linkSchema);
 
 - `handle` (ชื่อผู้ใช้ใน `linkbase.ee/<handle>`) ต้องไม่ซ้ำกัน — ใช้ `unique: true` ซึ่งสร้าง unique index ให้ด้วย
 - กฎชื่อผู้ใช้ใน mockup: 3–30 ตัว `a–z 0–9 . _` ห้ามขึ้นต้น/ลงท้ายด้วย `.` หรือ `_` (ดู `docs/ui.md`) — กฎจริงฝั่งเซิร์ฟเวอร์: **TBD**
-- รายการโมเดลและฟิลด์ทั้งหมด: **TBD**
+- โมเดลที่มีแล้ว:
+  - `UserModel` (`lib/db/models/user.ts`) — `email` (unique, lowercase), `passwordHash` (`select: false`), `handle` (ไม่บังคับจนกว่าผู้ใช้จะตั้ง; unique แบบ partial index เฉพาะเอกสารที่มีค่า)
+  - `RateLimitModel` (`lib/db/models/rate-limit.ts`) — ตัวนับ rate limit พร้อม TTL index (ดู `docs/security.md`)
+- โมเดลอื่น (Link ฯลฯ): **TBD**
 
 ## การจำกัดขอบเขตข้อมูลตามผู้ใช้ (Query scoping)
 

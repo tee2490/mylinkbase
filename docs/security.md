@@ -15,18 +15,7 @@
 - อ่านข้อมูลลับเฉพาะในโค้ดฝั่งเซิร์ฟเวอร์ (ไฟล์ที่มี `import "server-only"`)
 - ถ้าข้อมูลลับหลุดเข้า repo ให้ถือว่ารั่วแล้ว: เปลี่ยนค่าใหม่ทันที (การลบออกจาก commit ไม่พอ)
 
-> **ต้องแก้ `.gitignore`:** ตอนนี้ `.gitignore` ใช้กฎ `.env*` ซึ่งทำให้ `.env.example` ถูก ignore ไปด้วย ต้องเพิ่มบรรทัด `!.env.example` ต่อจาก `.env*`
-
-```bash
-# .env.example
-# MongoDB connection string (docs/database.md)
-MONGODB_URI=
-# NextAuth: สร้างด้วย `npx auth secret` (docs/auth.md)
-AUTH_SECRET=
-# URL ของแอปใน production (ถ้า host ไม่ตั้งให้อัตโนมัติ)
-AUTH_URL=
-# ค่าของ Provider ที่ใช้เข้าสู่ระบบ: TBD
-```
+`.gitignore` ใช้กฎ `.env*` ตามด้วย `!.env.example` — ไฟล์ env ทุกไฟล์ถูก ignore ยกเว้นแม่แบบ ตัวแปรปัจจุบันดูได้ที่ `.env.example` (`MONGODB_URI`, `AUTH_SECRET`, `AUTH_URL`, `AUTH_TRUST_HOST`)
 
 ## Security headers
 
@@ -85,13 +74,14 @@ const nextConfig: NextConfig = {
 
 | จุด | Key ที่ใช้นับ | ตำแหน่งที่ตรวจ | เมื่อเกินกำหนด |
 |---|---|---|---|
-| **การพยายามเข้าสู่ระบบ** | IP + ตัวระบุบัญชี (ถ้ามี) | ใน flow ของ NextAuth (เช่น `authorize` ของ Credentials provider หรือ wrapper ของ Route Handler `/api/auth`) — Proxy ไม่ได้ครอบ `/api/auth` | ปฏิเสธการเข้าสู่ระบบด้วยข้อความทั่วไป ไม่บอกว่าบัญชีมีอยู่หรือไม่ |
+| **การพยายามเข้าสู่ระบบ** | IP + อีเมล — **5 ครั้ง / 15 นาที** (เข้าสู่ระบบสำเร็จแล้วล้างตัวนับ จึงนับเฉพาะครั้งที่ผิดติดกัน) | ใน flow ของ NextAuth (เช่น `authorize` ของ Credentials provider หรือ wrapper ของ Route Handler `/api/auth`) — Proxy ไม่ได้ครอบ `/api/auth` | ปฏิเสธการเข้าสู่ระบบด้วยข้อความทั่วไป ไม่บอกว่าบัญชีมีอยู่หรือไม่ |
+| **การสมัครสมาชิก** | IP — **5 ครั้ง / ชั่วโมง** | ใน Server Action `signUp` หลังตรวจ Zod และก่อนสร้างผู้ใช้ | ส่งกลับ `formError` "ลองหลายครั้งเกินไป…" |
 | **การสร้างลิงก์** | `userId` | ใน Server Action หลัง `requireUserId()` และก่อนเขียนข้อมูล | ส่งกลับ `{ ok: false, formError: "ทำรายการบ่อยเกินไป กรุณาลองใหม่ภายหลัง" }` — เป็นกรณีคาดการณ์ได้ ไม่ throw |
 
 - ตัวนับต้องเก็บในที่ที่ใช้ร่วมกันได้ทุก instance — **ห้ามเก็บในหน่วยความจำของ process** เพราะบน serverless แต่ละ request อาจเป็นคนละ instance
-- ที่เก็บตัวนับ: **TBD** — ทางเลือกที่ไม่ต้องเพิ่มบริการใหม่คือ collection ใน MongoDB ที่มี TTL index (เอกสารหมดอายุเองตามช่วงเวลา) หรือใช้ Redis/KV ของแพลตฟอร์ม
-- จำนวนครั้งและช่วงเวลาที่อนุญาต: **TBD**
-- IP อ่านจาก header ที่แพลตฟอร์มรับรอง (เช่น `x-forwarded-for` จาก proxy ของ host) — header ที่เชื่อถือได้ขึ้นกับแพลตฟอร์ม: **TBD**
+- ที่เก็บตัวนับ: collection `ratelimits` ใน MongoDB (`RateLimitModel`) ที่มี TTL index บน `expiresAt` — ใช้ `consumeRateLimit(rule, identifier)` ใน `lib/rate-limit/consume-rate-limit.ts` (อัปเดตแบบ atomic; ค่า `SIGN_IN_LIMIT`, `SIGN_UP_LIMIT` อยู่ในไฟล์เดียวกัน)
+- การเข้าสู่ระบบจำกัดใน `authorize` ไม่ใช่ใน Server Action เพราะใครก็ POST ไปที่ `/api/auth/callback/credentials` ตรงได้
+- IP อ่านด้วย `getClientIp()` (`lib/auth/client-ip.ts`) จาก `x-forwarded-for` (ค่าแรก) แล้ว `x-real-ip` — **เชื่อถือได้เฉพาะเมื่อแอปอยู่หลัง reverse proxy/แพลตฟอร์มที่เขียนทับ header นี้เอง** ถ้าเปิดแอปตรงสู่อินเทอร์เน็ต ผู้โจมตีปลอม header เพื่อหลบ limit ได้ — header ที่เชื่อถือได้ของแพลตฟอร์มที่ deploy: **TBD**
 - ขอบเขตอื่นที่ควรพิจารณา: การตรวจชื่อผู้ใช้ว่าง (`/sign-in` / Welcome), การแก้ไขโปรไฟล์ — **TBD**
 
 ## เนื้อหาที่ผู้ใช้สร้างขึ้น (User-generated content)

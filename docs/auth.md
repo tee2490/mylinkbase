@@ -24,13 +24,18 @@
 ## เวอร์ชันและการตั้งค่า
 
 - ใช้ **NextAuth v5 (Auth.js)** — `next-auth@beta` รองรับ Next.js 16 และมี `auth()` ตัวเดียวใช้ได้ทั้งใน Proxy, Server Components และ Server Actions (v4 ซึ่งเป็น stable ใช้ API แบบเก่าที่ไม่เหมาะกับ App Router)
-- ผู้ให้บริการเข้าสู่ระบบ (Providers): **TBD**
-- Adapter สำหรับเก็บผู้ใช้/บัญชีใน MongoDB: **TBD**
+- ผู้ให้บริการเข้าสู่ระบบ (Providers): **Credentials** (อีเมล + รหัสผ่าน) — สมัครที่ `/sign-up` ด้วยอีเมล + รหัสผ่าน + ยืนยันรหัสผ่าน (ไม่มี username; เลือก handle ในขั้นตอนถัดไป)
+- Adapter: **ไม่ใช้** — Credentials บังคับใช้เซสชันแบบ JWT และผู้ใช้เก็บใน `UserModel` (`lib/db/models/user.ts`) ผ่าน Mongoose ตาม `docs/database.md`
+- รหัสผ่านเก็บเป็น hash แบบ **argon2id** (`@node-rs/argon2`, m=19 MiB, t=2, p=1 ตาม OWASP) ใน `lib/auth/password.ts` — `passwordHash` ใช้ `select: false` และเมื่อไม่พบผู้ใช้ยัง verify กับ hash หลอก เพื่อไม่ให้เวลาตอบสนองบอกว่ามีบัญชีหรือไม่
 
 | ไฟล์ | หน้าที่ |
 |---|---|
-| `lib/auth/auth.ts` | config ของ NextAuth และ export `{ handlers, auth, signIn, signOut }` |
+| `lib/auth/auth.config.ts` | config ส่วนที่ไม่แตะฐานข้อมูล (pages, session, callbacks) — `proxy.ts` ใช้ไฟล์นี้เพื่อไม่ดึง Mongoose/argon2 เข้ามา |
+| `lib/auth/auth.ts` | config เต็ม + Credentials provider (`authorize`: Zod → rate limit → ตรวจรหัสผ่าน) และ export `{ handlers, auth, signIn, signOut }` |
 | `lib/auth/require-user-id.ts` | Auth helper ของชั้นที่ 2 |
+| `lib/auth/safe-callback-url.ts` | รับ `callbackUrl` เฉพาะ path ภายในแอป (กัน open redirect) |
+| `lib/actions/auth.ts` | Server Actions: `signUp`, `signInWithCredentials`, `signOutAction` |
+| `lib/types/next-auth.d.ts` | เพิ่ม `id` ให้ชนิดของ `session.user` |
 | `app/api/auth/[...nextauth]/route.ts` | Route Handler ของ NextAuth: `export const { GET, POST } = handlers` |
 | `proxy.ts` (root ของ repo) | ชั้นที่ 1 |
 
@@ -40,7 +45,7 @@ Environment variables (ห้าม commit):
 |---|---|
 | `AUTH_SECRET` | เข้ารหัส/ลงนามคุกกี้และ JWT — สร้างด้วย `npx auth secret` ใช้ค่าคนละชุดในแต่ละ environment |
 | `AUTH_URL` | URL ของแอปใน production (ถ้า host ไม่ได้ตั้งให้อัตโนมัติ) |
-| ค่าของ Provider (`AUTH_<PROVIDER>_ID`, `AUTH_<PROVIDER>_SECRET`) | **TBD** ตาม Provider ที่เลือก |
+| `AUTH_TRUST_HOST` | ตั้งเป็น `true` เมื่อรันหลัง reverse proxy ที่เชื่อถือได้ (เช่น `next start` บนเซิร์ฟเวอร์ของตัวเอง) |
 
 ## เซสชัน
 
@@ -60,16 +65,17 @@ Environment variables (ห้าม commit):
 | `/` | หน้า Landing |
 | `/user/[handle]` | หน้าโปรไฟล์สาธารณะ |
 | `/sign-in` | หน้าเข้าสู่ระบบ ต้องเข้าได้ก่อนล็อกอิน (ตั้ง `pages: { signIn: "/sign-in" }` ใน config ของ NextAuth) |
+| `/sign-up` | หน้าสมัครสมาชิก |
 | `/api/auth/*` | Route Handler ของ NextAuth (ตัดออกด้วย matcher) |
 | `/_next/static`, `/_next/image`, ไฟล์ใน `public/` | ไฟล์ static (ตัดออกด้วย matcher) |
 
 ```ts
-// proxy.ts — โครงร่าง ต้องตรวจกับเอกสารของ next-auth ที่ติดตั้งจริงก่อนใช้
+// proxy.ts — โครงร่าง (ไฟล์จริงสร้าง auth จาก authConfig และ redirect ผู้ที่ล็อกอินแล้วออกจาก /sign-in และ /sign-up ด้วย)
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth/auth";
 
 const SIGN_IN_PATH = "/sign-in";
-const PUBLIC_PATHS = [/^\/$/, /^\/user\/[^/]+\/?$/, /^\/sign-in\/?$/];
+const PUBLIC_PATHS = [/^\/$/, /^\/user\/[^/]+\/?$/, /^\/sign-in\/?$/, /^\/sign-up\/?$/];
 
 export const proxy = auth((req) => {
   const { pathname, search } = req.nextUrl;

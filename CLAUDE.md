@@ -22,7 +22,7 @@ npm run lint       # eslint (flat config: eslint-config-next core-web-vitals + t
 npx tsc --noEmit   # ตรวจ type อย่างเดียว
 ```
 
-ยังไม่มีระบบเทสต์
+`npm test` รัน unit test ด้วย Vitest — แนวทางการทดสอบ (Vitest สำหรับ unit test, QA ผ่าน Playwright MCP + skill `run-qa-suite`, ฐานข้อมูลทดสอบ `MONGODB_URI_TEST`) อยู่ใน `docs/testing.md`
 
 ## รายละเอียดของ stack (ตรวจก่อนเขียนโค้ด)
 
@@ -39,6 +39,23 @@ npx tsc --noEmit   # ตรวจ type อย่างเดียว
 - **ห้ามอาศัยข้อมูลจากการฝึก (training data)** สำหรับรูปแบบการเรียกใช้ API (API signatures), การตั้งค่า (config) หรือพฤติกรรมที่ขึ้นกับเวอร์ชัน
 - ถ้า Context7 ไม่มีข้อมูลของไลบรารีใด (ไม่พบ, error หรือไม่มีเวอร์ชันที่ตรง) ให้**แจ้งผู้ใช้ก่อนดำเนินการต่อ**
 - Next.js: อ่านเอกสารใน `node_modules/next/dist/docs/` ตาม AGENTS.md ด้วย — เอกสารชุดนี้ตรงกับเวอร์ชันที่ติดตั้งพอดี ถ้าขัดกับ Context7 ให้ยึดเอกสารใน `node_modules`
+
+## Skills (`.claude/skills/`)
+
+| Skill | ใช้เมื่อ |
+|---|---|
+| `plan-feature` | เริ่มฟีเจอร์ใหม่ — วางแผนใน Plan Mode รออนุมัติ แล้วบันทึกที่ `plans/<branch>.md` ก่อนเขียนโค้ด |
+| `create-feature` | ลงมือเขียนโค้ดตามแผนที่อนุมัติแล้ว (ไม่เขียนเทสต์ ไม่รัน QA ไม่ commit) |
+| `write-tests` | เขียน Unit test (Vitest) ของฟีเจอร์ตาม `docs/testing.md` (ไม่รันเทสต์ ไม่รัน QA ไม่ commit) |
+| `run-qa-suite` | รัน QA Scenarios จาก `plans/<branch>.md` ผ่าน Playwright MCP กับแอปที่ต่อฐานข้อมูลทดสอบ (`npm run qa:server`, `npm run qa:reset-db`) แก้โค้ดเมื่อล้มเหลวได้ไม่เกิน 3 ครั้งต่อความล้มเหลว (ไม่ commit) |
+| `vercel-react-best-practices` | **ทุกครั้งที่เขียน รีวิว หรือ refactor** โค้ด React/Next.js: คอมโพเนนต์, หน้า/layout, การดึงข้อมูล, Server Actions, ขนาด bundle, ปัญหา re-render/ประสิทธิภาพ — ระหว่าง `create-feature` และตอนรีวิวโค้ด ให้เปิดเฉพาะไฟล์กฎใน `rules/` ที่ตรงกับงาน (ไม่ต้องอ่าน `AGENTS.md` ทั้งไฟล์) |
+
+**ลำดับความสำคัญเมื่อขัดกัน:** `docs/` ของโปรเจกต์ → เอกสาร Next.js ใน `node_modules/next/dist/docs/` → `vercel-react-best-practices` (เป็นแนวทางทั่วไป ไม่ได้เขียนสำหรับ Next.js 16 + Cache Components) กฎของ skill นี้ที่**ไม่ใช้**ในโปรเจกต์:
+- `server-cache-lru` (LRU cache ในหน่วยความจำข้าม request) — แคชข้าม request ใช้ `"use cache"` + `cacheTag` ตาม `docs/data-fetching.md` และห้ามเก็บ state ในหน่วยความจำของ process (`docs/security.md`)
+- `client-swr-dedup` (SWR) — Client Components ไม่ดึงข้อมูลเอง รับผ่าน props จาก Server Components (`docs/data-fetching.md`)
+- `async-dependencies` (`better-all`) — ห้ามเพิ่ม dependency ใหม่โดยไม่ถามผู้ใช้ ใช้ `Promise.all` ตาม `docs/coding-standards.md`
+- `async-api-routes` — งานเขียนข้อมูลใช้ Server Actions ไม่ใช่ API routes (`docs/routing.md`) และ `requireUserId()` ต้องมาก่อนงานอื่นเสมอ (`docs/data-mutations.md`)
+- `rendering-hydration-no-flicker` (inline `<script>`) — ต้องผ่าน CSP ใน `docs/security.md` ก่อน ถ้าจำเป็นให้ถามผู้ใช้
 
 ## Design system (`docs/design-system.md`, `docs/ui.md`)
 
@@ -72,4 +89,5 @@ npx tsc --noEmit   # ตรวจ type อย่างเดียว
 - [`docs/git-conventions.md`](docs/git-conventions.md) — Conventional Commits (`feat`, `fix`, `docs`, `refactor`, `test`, `chore`) หัวข้อสั้นแบบ imperative, ชื่อ branch `<type>/<feature>`, ห้าม commit ตรงลง `main`, merge ผ่าน PR ที่ประวัติสะอาดและผ่าน Human review เท่านั้น — อ่านก่อน commit, สร้าง branch หรือเปิด PR
 - [`docs/routing.md`](docs/routing.md) — แผนผังเส้นทาง: หน้าสาธารณะ (`/`, `/user/[handle]`), route group `(dashboard)` ที่ต้องเข้าสู่ระบบ, `(auth)` สำหรับ `/sign-in`, กฎการสร้าง layout/loading/error และการสงวน `app/api` ไว้สำหรับ Webhook/Callback เท่านั้น (งานอื่นใช้ Server Actions) — อ่านก่อนเพิ่มหน้า เส้นทาง หรือ Route Handler ใหม่
 - [`docs/security.md`](docs/security.md) — ข้อมูลลับใน env เท่านั้น (`.env.local` ไม่ commit, `.env.example` เป็นแม่แบบ), Security headers (CSP, X-Frame-Options, Referrer-Policy) ใน `next.config.ts`, rate limit การเข้าสู่ระบบและการสร้างลิงก์, การ escape เนื้อหาของผู้ใช้และตรวจ protocol ของ URL, `rel="noopener noreferrer"` สำหรับลิงก์ภายนอก — อ่านก่อนเพิ่ม env, แก้ `next.config.ts`, แสดงผลข้อมูลผู้ใช้ หรือเขียน action ที่ต้องจำกัดอัตรา
+- [`docs/testing.md`](docs/testing.md) — การทดสอบ: Vitest สำหรับ Pure functions และ Zod schemas (`*.test.ts` วางข้างไฟล์), QA แบบ End-to-end ผ่าน Playwright MCP + skill `run-qa-suite` (ไม่มีไฟล์ e2e/spec ใน repo, ไม่ Mock Server Actions), ฐานข้อมูลทดสอบแยก `MONGODB_URI_TEST` ใน `.env.test` และกฎความเป็นอิสระของเทสต์ — อ่านก่อนเขียนเทสต์หรือรัน QA
 - [`docs/ui.md`](docs/ui.md) — สเปกคอมโพเนนต์ (variants, states, สูตรคลาส Tailwind) รูปแบบเลย์เอาต์ของหน้า Landing / Welcome / Dashboard / Public profile และข้อกำหนดการเข้าถึง — อ่านเมื่อสร้างหรือแก้คอมโพเนนต์ หน้าจอ หรือเลย์เอาต์
