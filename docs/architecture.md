@@ -35,6 +35,8 @@ lib/
   data/                 # Data Access Layer: ฟังก์ชันอ่านข้อมูลและ Cache tags (ดู docs/data-fetching.md)
   types/                # Types ที่ใช้ร่วมกัน
   validation/           # Zod schema ที่ใช้ร่วมกัน (ดู docs/errors-and-validation.md)
+  actions/              # Server Actions แยกไฟล์ตามฟีเจอร์ เช่น lib/actions/auth.ts
+  rate-limit/           # ตัวนับ rate limit ที่เก็บใน MongoDB (ดู docs/security.md)
   cn.ts                 # helper รวมคลาส Tailwind (ดู docs/ui.md)
 ```
 
@@ -43,7 +45,7 @@ lib/
 - **`components/<feature>/`** — คอมโพเนนต์ที่ใช้เฉพาะฟีเจอร์นั้น ประกอบขึ้นจาก `components/ui/`
 - ฐานข้อมูล: MongoDB + Mongoose — ดู [`docs/database.md`](database.md) (โมเดลอยู่ใน `lib/db/models/`)
 - ระบบยืนยันตัวตน: NextAuth — ดู [`docs/auth.md`](auth.md) (Auth helpers อยู่ใน `lib/auth/`, ป้องกันเส้นทางด้วย `proxy.ts`)
-- ตำแหน่งไฟล์ Server Actions: **TBD**
+- ตำแหน่งไฟล์ Server Actions: `lib/actions/<feature>.ts` (ขึ้นต้นไฟล์ด้วย `"use server"`) — หนึ่งไฟล์ต่อหนึ่งฟีเจอร์
 
 ## การตั้งชื่อ
 
