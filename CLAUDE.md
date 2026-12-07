@@ -47,6 +47,7 @@ npx tsc --noEmit   # ตรวจ type อย่างเดียว
 | `plan-feature` | เริ่มฟีเจอร์ใหม่ — วางแผนใน Plan Mode รออนุมัติ แล้วบันทึกที่ `plans/<branch>.md` ก่อนเขียนโค้ด |
 | `create-feature` | ลงมือเขียนโค้ดตามแผนที่อนุมัติแล้ว (ไม่เขียนเทสต์ ไม่รัน QA ไม่ commit) |
 | `write-tests` | เขียน Unit test (Vitest) ของฟีเจอร์ตาม `docs/testing.md` (ไม่รันเทสต์ ไม่รัน QA ไม่ commit) |
+| `run-qa-suite` | รัน QA Scenarios จาก `plans/<branch>.md` ผ่าน Playwright MCP กับแอปที่ต่อฐานข้อมูลทดสอบ (`npm run qa:server`, `npm run qa:reset-db`) แก้โค้ดเมื่อล้มเหลวได้ไม่เกิน 3 ครั้งต่อความล้มเหลว (ไม่ commit) |
 | `vercel-react-best-practices` | **ทุกครั้งที่เขียน รีวิว หรือ refactor** โค้ด React/Next.js: คอมโพเนนต์, หน้า/layout, การดึงข้อมูล, Server Actions, ขนาด bundle, ปัญหา re-render/ประสิทธิภาพ — ระหว่าง `create-feature` และตอนรีวิวโค้ด ให้เปิดเฉพาะไฟล์กฎใน `rules/` ที่ตรงกับงาน (ไม่ต้องอ่าน `AGENTS.md` ทั้งไฟล์) |
 
 **ลำดับความสำคัญเมื่อขัดกัน:** `docs/` ของโปรเจกต์ → เอกสาร Next.js ใน `node_modules/next/dist/docs/` → `vercel-react-best-practices` (เป็นแนวทางทั่วไป ไม่ได้เขียนสำหรับ Next.js 16 + Cache Components) กฎของ skill นี้ที่**ไม่ใช้**ในโปรเจกต์:

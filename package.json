@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "db:check": "node --env-file=.env.local scripts/check-db.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "qa:server": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/qa.ts server",
+    "qa:reset-db": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/qa.ts reset-db"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",
