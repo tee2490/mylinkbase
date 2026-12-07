@@ -7,18 +7,27 @@ import { z } from "zod";
 import { signIn, signOut } from "@/lib/auth/auth";
 import { getClientIp } from "@/lib/auth/client-ip";
 import { hashPassword } from "@/lib/auth/password";
-import { DEFAULT_SIGNED_IN_PATH, safeCallbackUrl } from "@/lib/auth/safe-callback-url";
+import { safeCallbackUrl, WELCOME_PATH } from "@/lib/auth/safe-callback-url";
 import { connectDb } from "@/lib/db/connect-db";
 import { UserModel } from "@/lib/db/models/user";
 import { consumeRateLimit, SIGN_UP_LIMIT } from "@/lib/rate-limit/consume-rate-limit";
 import type { ActionResult } from "@/lib/types/action-result";
 import { signInSchema, signUpSchema, type SignInField, type SignUpField } from "@/lib/validation/auth";
+import { getHandleFormatError, normalizeHandleInput } from "@/lib/validation/handle-rules";
 
 const INVALID_CREDENTIALS = "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
 const TOO_MANY_ATTEMPTS = "ลองหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่";
 
 export type SignUpResult = ActionResult<void, SignUpField>;
 export type SignInResult = ActionResult<void, SignInField>;
+
+// ชื่อที่กรอกไว้ที่หน้า Landing (?handle=) — ส่งต่อไปเติมให้ที่ /welcome ถ้ารูปแบบถูกต้อง
+function welcomePath(value: FormDataEntryValue | null) {
+  if (typeof value !== "string") return WELCOME_PATH;
+  const handle = normalizeHandleInput(value);
+  if (getHandleFormatError(handle)) return WELCOME_PATH;
+  return `${WELCOME_PATH}?${new URLSearchParams({ handle })}`;
+}
 
 function isDuplicateKeyError(error: unknown) {
   return typeof error === "object" && error !== null && "code" in error && error.code === 11000;
@@ -59,9 +68,9 @@ export async function signUp(_prevState: SignUpResult | null, formData: FormData
     throw error;
   }
 
-  // สมัครเสร็จเข้าสู่ระบบให้ทันที — signIn redirect ด้วยการ throw จึงต้องอยู่นอก try ที่กลืน error
+  // สมัครเสร็จเข้าสู่ระบบให้ทันทีแล้วไปเลือกชื่อผู้ใช้ — signIn redirect ด้วยการ throw จึงต้องอยู่นอก try ที่กลืน error
   try {
-    await signIn("credentials", { email, password, redirectTo: DEFAULT_SIGNED_IN_PATH });
+    await signIn("credentials", { email, password, redirectTo: welcomePath(formData.get("handle")) });
   } catch (error) {
     return { ok: false, formError: toSignInFormError(error) };
   }

@@ -23,6 +23,7 @@ const paths = {
     </>
   ),
   "chevron-down": <path d="M6 9l6 6 6-6" />,
+  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   share: (
     <>
       <path d="M12 15V3M7 8l5-5 5 5" />

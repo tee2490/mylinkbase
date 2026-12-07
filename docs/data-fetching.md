@@ -26,7 +26,8 @@
 ```
 lib/data/
   cache-tags.ts      # ฟังก์ชันสร้างชื่อ Cache tag (ที่เดียวในโปรเจกต์)
-  links.ts           # ข้อมูลส่วนตัว: ลิงก์ของผู้ใช้ที่เข้าสู่ระบบ
+  account.ts         # ข้อมูลส่วนตัว: handle ของผู้ใช้ที่เข้าสู่ระบบ (getUserHandle)
+  links.ts           # ข้อมูลส่วนตัว: ลิงก์ของผู้ใช้ที่เข้าสู่ระบบ (TBD)
   public-profile.ts  # ข้อมูลสาธารณะ: โปรไฟล์ตาม handle
 ```
 
@@ -126,7 +127,8 @@ export async function getPublicProfile(handle: string): Promise<PublicProfile | 
   cacheTag(publicProfileHandleTag(handle));
 
   await connectDb();
-  const user = await UserModel.findOne({ handle }).select("_id handle").lean();
+  // $type ตรงกับ partialFilterExpression ของ index บน handle — planner จึงใช้ partial index ได้
+  const user = await UserModel.findOne({ handle: { $eq: handle, $type: "string" } }).select("_id handle").lean();
   if (!user) return null;
 
   cacheTag(publicProfileTag(user._id.toString()));

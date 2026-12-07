@@ -81,7 +81,7 @@ export async function connectDb() {
 |---|---|
 | ใช้ **Strict mode** | `strict: true` — ฟิลด์ที่ไม่ได้ประกาศใน Schema จะถูกทิ้ง ไม่ถูกบันทึก |
 | เปิด **Timestamps** | `timestamps: true` — Mongoose ใส่ `createdAt` และ `updatedAt` ให้เอง |
-| สร้าง **Index** บน `userId` และ `handle` | `index: true` บนฟิลด์ทั้งสองในทุก Schema ที่มีฟิลด์นั้น |
+| สร้าง **Index** บน `userId` และ `handle` | `index: true` บนฟิลด์ทั้งสองในทุก Schema ที่มีฟิลด์นั้น — ยกเว้นฟิลด์ที่มี unique index อยู่แล้ว (เช่น `handle` ของ User) เพราะ unique index ใช้ค้นหาได้ในตัว |
 | ตรวจสอบข้อมูลใน Schema | ใช้ validator ของ Mongoose (`required`, `minlength`, `maxlength`, `match`, `enum`, …) เป็นชั้นสุดท้ายที่รักษาความถูกต้องของข้อมูลในฐานข้อมูล — input ของผู้ใช้ตรวจด้วย Zod ที่ Server Action ก่อนถึงตรงนี้ (ดู [`docs/errors-and-validation.md`](errors-and-validation.md)) |
 
 ลงทะเบียนโมเดลด้วย `models.X ?? model(...)` เพื่อไม่ให้เกิด `OverwriteModelError` เมื่อ hot reload ในโหมด Development
@@ -105,9 +105,11 @@ export const LinkModel = models.Link ?? model("Link", linkSchema);
 ```
 
 - `handle` (ชื่อผู้ใช้ใน `linkbase.ee/<handle>`) ต้องไม่ซ้ำกัน — ใช้ `unique: true` ซึ่งสร้าง unique index ให้ด้วย
-- กฎชื่อผู้ใช้ใน mockup: 3–30 ตัว `a–z 0–9 . _` ห้ามขึ้นต้น/ลงท้ายด้วย `.` หรือ `_` (ดู `docs/ui.md`) — กฎจริงฝั่งเซิร์ฟเวอร์: **TBD**
+- กฎชื่อผู้ใช้: 3–30 ตัว เฉพาะ `a–z 0–9 - _` (ตัวพิมพ์เล็ก) — กำหนดที่เดียวใน `lib/validation/handle-rules.ts` (`HANDLE_PATTERN` ฯลฯ) ใช้ร่วมกันทั้ง Zod (`lib/validation/handle.ts`), ฟอร์มฝั่ง client และ `match` ของ Mongoose
+- Index ของ `handle`: **partial unique index** `{ handle: 1 }` กรองด้วย `{ handle: { $type: "string" } }` — ผู้ใช้ที่ยังไม่ตั้งชื่อไม่มีฟิลด์นี้จึงไม่ชนกัน และ index เดียวกันใช้ค้นหาโปรไฟล์ตาม handle **Query ที่ค้นด้วย handle ต้องใส่ `$type: "string"`** ให้ตรงกับ filter มิฉะนั้น planner อาจไม่ใช้ partial index
+- ตั้ง handle ได้ครั้งเดียวด้วย `updateOne({ _id: userId, handle: { $exists: false } }, …)` — ชื่อซ้ำ (แข่งกันตั้ง) ถูกกันด้วย unique index (`E11000`)
 - โมเดลที่มีแล้ว:
-  - `UserModel` (`lib/db/models/user.ts`) — `email` (unique, lowercase), `passwordHash` (`select: false`), `handle` (ไม่บังคับจนกว่าผู้ใช้จะตั้ง; unique แบบ partial index เฉพาะเอกสารที่มีค่า)
+  - `UserModel` (`lib/db/models/user.ts`) — `email` (unique, lowercase), `passwordHash` (`select: false`), `handle` (ไม่บังคับจนกว่าผู้ใช้จะตั้งที่ `/welcome`; unique แบบ partial index เฉพาะเอกสารที่มีค่า), `marketingOptIn` (boolean ค่าเริ่มต้น `false`) และ `marketingOptInAt` (เวลาที่ยินยอม)
   - `RateLimitModel` (`lib/db/models/rate-limit.ts`) — ตัวนับ rate limit พร้อม TTL index (ดู `docs/security.md`)
 - โมเดลอื่น (Link ฯลฯ): **TBD**
 
