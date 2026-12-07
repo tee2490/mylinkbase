@@ -8,12 +8,16 @@ export const authConfig = {
   providers: [],
   callbacks: {
     jwt({ token, user }) {
-      // user มีค่าเฉพาะตอนเข้าสู่ระบบ
-      if (user?.id) token.id = user.id;
+      // user มีค่าเฉพาะตอนเข้าสู่ระบบ — handle ใช้ตัดสินใน proxy.ts ว่าต้องไป /welcome หรือไม่
+      if (user?.id) {
+        token.id = user.id;
+        token.handle = user.handle ?? null;
+      }
       return token;
     },
     session({ session, token }) {
       if (typeof token.id === "string") session.user.id = token.id;
+      session.user.handle = typeof token.handle === "string" ? token.handle : null;
       return session;
     },
   },

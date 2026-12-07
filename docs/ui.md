@@ -319,6 +319,8 @@ export function Button({ variant = "primary", size = "md", shape = "pill", block
 
 แสดง URL สาธารณะของผู้ใช้ + ปุ่มแชร์: `inline-flex h-12 items-center gap-3 rounded-full bg-surface-muted pl-4 pr-2 text-[17px] font-medium` · ข้อความยาวตัดด้วย `truncate` · ปุ่มแชร์เป็น IconButton `plain sm`
 
+ไฟล์: `components/ui/url-pill.tsx` — ปุ่มแชร์แสดงเฉพาะเมื่อส่ง `onShare` (ตัวอย่างในหน้า Welcome ไม่มีปุ่มแชร์ จึงใช้ `pr-4`)
+
 สถานะ "คัดลอกแล้ว": **TBD** ในคอมโพเนนต์ (หน้า Public profile แสดง toast แยก)
 
 ---
@@ -502,7 +504,7 @@ Hover: `scale(1.06)` 150ms · Focus: `shadow-focus`
 └─────────────────────────────────────────┴────────────────────────────────────┘
 ```
 
-ฟอร์มกว้างสุด 520px จัดกลางแนวตั้ง · ปุ่มดำเนินการต่อ disabled จนกว่าชื่อจะใช้ได้ · กฎชื่อผู้ใช้ใน mockup: 3–30 ตัว `a–z 0–9 . _` ห้ามขึ้นต้น/ลงท้ายด้วย `.` หรือ `_` (กฎจริงฝั่งเซิร์ฟเวอร์: **TBD**)
+ฟอร์มกว้างสุด 520px จัดกลางแนวตั้ง · ปุ่มดำเนินการต่อ disabled จนกว่าชื่อจะใช้ได้ · กฎชื่อผู้ใช้จริง: 3–30 ตัว `a–z 0–9 - _` (mockup เดิมใช้ `a–z 0–9 . _` — ยึดกฎจริง ดู `docs/database.md`) · ตรวจชื่อว่างแบบ live (debounce 400ms) แสดง ✓ `text-success` ใน `role="status"` หรือ "มีคนใช้แล้ว" + ชิปชื่อแนะนำ (`<button>` `rounded-full bg-surface-muted min-h-11`) · ตั้งชื่อสำเร็จไป `/dashboard` ทันที (ไม่มีหน้า "เรียบร้อย!" ยกเว้นกรณีโทเคนเก่า) · คอมโพเนนต์: `components/onboarding/`
 
 ## 3. หน้า Dashboard
 

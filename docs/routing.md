@@ -13,6 +13,7 @@
 | `/user/[handle]` | `app/user/[handle]/page.tsx` | สาธารณะ — หน้าโปรไฟล์สาธารณะ |
 | `/dashboard` | `app/(dashboard)/dashboard/page.tsx` | ต้องยืนยันตัวตน — หน้า Dashboard |
 | `/add-links` | `app/(dashboard)/add-links/page.tsx` | ต้องยืนยันตัวตน — หน้าเพิ่มลิงก์ |
+| `/welcome` | `app/(onboarding)/welcome/page.tsx` | ต้องยืนยันตัวตน — Onboarding: เลือกชื่อผู้ใช้หลังสมัคร |
 | `/sign-in` | `app/(auth)/sign-in/page.tsx` | เส้นทางการยืนยันตัวตน — หน้าเข้าสู่ระบบ |
 | `/sign-up` | `app/(auth)/sign-up/page.tsx` | เส้นทางการยืนยันตัวตน — หน้าสมัครสมาชิก |
 | `/api/auth/[...nextauth]` | `app/api/auth/[...nextauth]/route.ts` | Route Handler — callback ของ NextAuth / OAuth |
@@ -26,6 +27,8 @@ app/
     layout.tsx                  # เลย์เอาต์ร่วมของ Dashboard (NavRail, แถบบน)
     dashboard/page.tsx          # /dashboard
     add-links/page.tsx          # /add-links
+  (onboarding)/
+    welcome/page.tsx            # /welcome (ไม่มี layout — หน้าเต็มจอสองฝั่ง)
   (auth)/
     layout.tsx                  # เลย์เอาต์ของหน้าเข้าสู่ระบบ
     sign-in/page.tsx            # /sign-in
@@ -49,11 +52,17 @@ app/
 - Proxy ใช้แบบปฏิเสธเป็นค่าเริ่มต้น หน้าใหม่ใน `(dashboard)` จึงได้รับการป้องกันทันทีโดยไม่ต้องแก้ Proxy
 - Proxy ไม่ใช่ชั้นเดียว — Server Component ที่อ่านข้อมูลส่วนตัวและทุก Server Action ยังต้องเรียก `requireUserId()` (ดู `docs/auth.md`) ห้ามพึ่งการตรวจใน `(dashboard)/layout.tsx` เพราะ layout ไม่ render ใหม่ทุกครั้งที่เปลี่ยนหน้า
 
+## Onboarding — `(onboarding)`
+
+- `/welcome` ให้ผู้ใช้ที่เพิ่งสมัครเลือกชื่อผู้ใช้ (`handle`) — สมัครเสร็จ `signUp` พามาที่นี่ (พร้อม `?handle=` จากหน้า Landing ถ้ารูปแบบถูกต้อง)
+- ต้องเข้าสู่ระบบ และ**ยังไม่มีชื่อผู้ใช้ = ทุกเส้นทางที่ต้องเข้าสู่ระบบพากลับมา `/welcome`** (หน้าสาธารณะยังเปิดได้) — ตั้งชื่อแล้วไป `/dashboard` และเปิด `/welcome` ซ้ำจะถูกพาไป `/dashboard`
+- กฎการ redirect ทั้งใน Proxy และ `requireOnboardedUser()`: ดู [`docs/auth.md`](auth.md#onboarding-ชื่อผู้ใช้)
+
 ## เส้นทางการยืนยันตัวตน — `(auth)`
 
 - หน้าเข้าสู่ระบบอยู่ที่ `/sign-in` และหน้าสมัครสมาชิกอยู่ที่ `/sign-up` หน้าอื่นที่เกี่ยวกับการยืนยันตัวตน (เช่น ออกจากระบบ, error ของการเข้าสู่ระบบ) ใส่ในกลุ่มนี้: **TBD**
 - เป็นเส้นทางสาธารณะ (ต้องเข้าได้ก่อนล็อกอิน)
-- ผู้ใช้ที่เข้าสู่ระบบอยู่แล้วและเปิด `/sign-in` หรือ `/sign-up` ให้ redirect ไป `/dashboard`
+- ผู้ใช้ที่เข้าสู่ระบบอยู่แล้วและเปิด `/sign-in` หรือ `/sign-up` ให้ redirect ไป `/dashboard` (หรือ `/welcome` ถ้ายังไม่มีชื่อผู้ใช้)
 - ออกจากระบบด้วย Server Action `signOutAction` (เมนูบัญชีที่ Header) ไม่มีหน้าแยก
 
 ## ไฟล์ layout / loading / error

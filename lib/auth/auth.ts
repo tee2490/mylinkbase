@@ -16,8 +16,22 @@ export class RateLimitedError extends CredentialsSignin {
   code = "rate_limited";
 }
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
+export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
   ...authConfig,
+  callbacks: {
+    ...authConfig.callbacks,
+    async jwt(params) {
+      const token = authConfig.callbacks.jwt(params);
+      // trigger "update" มาจาก unstable_update() หลังตั้งชื่อผู้ใช้ — client ก็ POST /api/auth/session เองได้
+      // จึงอ่าน handle จากฐานข้อมูลเสมอ ไม่เชื่อข้อมูลที่ส่งมา (params.session)
+      if (params.trigger === "update" && typeof token.id === "string") {
+        await connectDb();
+        const user = await UserModel.findById(token.id).select("handle").lean();
+        token.handle = user?.handle ?? null;
+      }
+      return token;
+    },
+  },
   providers: [
     Credentials({
       credentials: {
@@ -47,7 +61,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         await resetRateLimit(SIGN_IN_LIMIT, rateLimitId);
 
         // ใส่ในโทเคนเฉพาะที่จำเป็น (docs/auth.md)
-        return { id: user._id.toString(), email: user.email };
+        return { id: user._id.toString(), email: user.email, handle: user.handle ?? null };
       },
     }),
   ],

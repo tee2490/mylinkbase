@@ -66,6 +66,8 @@ Environment variables (ห้าม commit):
 | `/user/[handle]` | หน้าโปรไฟล์สาธารณะ |
 | `/sign-in` | หน้าเข้าสู่ระบบ ต้องเข้าได้ก่อนล็อกอิน (ตั้ง `pages: { signIn: "/sign-in" }` ใน config ของ NextAuth) |
 | `/sign-up` | หน้าสมัครสมาชิก |
+
+`/welcome` **ไม่ใช่**เส้นทางสาธารณะ (ต้องเข้าสู่ระบบ) แต่ได้รับการยกเว้นจากการบังคับ onboarding — ดู [Onboarding](#onboarding-ชื่อผู้ใช้)
 | `/api/auth/*` | Route Handler ของ NextAuth (ตัดออกด้วย matcher) |
 | `/_next/static`, `/_next/image`, ไฟล์ใน `public/` | ไฟล์ static (ตัดออกด้วย matcher) |
 
@@ -99,6 +101,17 @@ export const config = {
 - Proxy ทำแค่ **optimistic check** (มีคุกกี้เซสชันที่ถอดได้หรือไม่) — ห้าม Query ฐานข้อมูลใน Proxy
 - `matcher` ต้องเป็นค่าคงที่ (วิเคราะห์ตอน build) ห้ามใช้ตัวแปร
 - เอกสารของ Next.js เตือนว่า Server Actions ถูกเรียกเป็น POST ไปที่ route ที่ใช้มัน ถ้า matcher เปลี่ยนหรือย้าย action ไป route อื่น การป้องกันของ Proxy อาจหายไปเงียบ ๆ — **จึงห้ามพึ่ง Proxy อย่างเดียว**
+
+## Onboarding (ชื่อผู้ใช้)
+
+ผู้ใช้ต้องตั้งชื่อผู้ใช้ (`handle`) ที่ `/welcome` ก่อนใช้หน้าอื่นที่ต้องเข้าสู่ระบบ
+
+- **handle อยู่ใน JWT** (`token.handle` → `session.user.handle`, `null` ถ้ายังไม่ตั้ง) เพราะ Proxy ห้าม Query ฐานข้อมูล
+  - ตอนเข้าสู่ระบบ: `authorize` คืน `handle` และ callback `jwt` ใน `auth.config.ts` ใส่ลงโทเคน
+  - หลังตั้งชื่อ: Server Action เรียก `unstable_update({})` → callback `jwt` ใน `lib/auth/auth.ts` (`trigger === "update"`) **อ่าน handle ใหม่จากฐานข้อมูล** ไม่เชื่อข้อมูลที่ส่งมา เพราะ client ก็ POST `/api/auth/session` เองได้
+- **Proxy**: ล็อกอินแล้ว + ไม่มี handle + ไม่ใช่ `/welcome` หรือหน้าสาธารณะ → `/welcome`; มี handle แล้วเปิด `/welcome` → `/dashboard`; เปิด `/sign-in` / `/sign-up` → `/welcome` หรือ `/dashboard` ตามสถานะ
+- **ชั้นที่ 2**: หน้าใน `(dashboard)` ใช้ `requireOnboardedUser()` (`lib/auth/require-user-id.ts`) แทน `requireUserId()` — ไม่มี handle → `redirect("/welcome")` และคืน `{ userId, handle }` ส่วน Server Action ใช้ `requireUserId()` ตามเดิม
+- **โทเคนเก่า** (เช่น ตั้งชื่อจากอุปกรณ์อื่น): หน้า `/welcome` อ่าน handle จากฐานข้อมูล ถ้ามีแล้วแสดงปุ่ม "ไปที่แดชบอร์ด" ที่เรียก action `continueToDashboard` (อัปเดตโทเคนแล้ว redirect) — redirect ตรง ๆ จะวนกับ Proxy
 
 ## ชั้นที่ 2: ตรวจตัวตนบนเซิร์ฟเวอร์ในทุก Server Action
 

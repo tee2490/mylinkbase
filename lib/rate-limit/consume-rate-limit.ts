@@ -12,6 +12,8 @@ type RateLimitRule = {
 
 export const SIGN_IN_LIMIT: RateLimitRule = { name: "sign-in", limit: 5, windowMs: 15 * 60 * 1000 };
 export const SIGN_UP_LIMIT: RateLimitRule = { name: "sign-up", limit: 5, windowMs: 60 * 60 * 1000 };
+// ตรวจชื่อผู้ใช้ว่าง/ตั้งชื่อ ต่อ userId — กันการไล่เช็กว่ามีชื่อผู้ใช้ใดอยู่บ้าง
+export const HANDLE_LIMIT: RateLimitRule = { name: "handle", limit: 60, windowMs: 60 * 1000 };
 
 type RateLimitResult = { allowed: boolean; retryAfterSeconds: number };
 
